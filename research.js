@@ -6,8 +6,14 @@ function escape(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function url(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:'#';}catch{return '#';}}
 function translate(s){let out=s;for(const [key,value] of Object.entries(translations))out=out.replaceAll(key,' '+value+' ');return out.replace(/[,，;；、]+/g,' ').replace(/\s+/g,' ').trim();}
 function abstract(data){if(!data||typeof data!=='object')return '';const words=[];for(const [word,positions]of Object.entries(data)){if(!Array.isArray(positions))continue;for(const p of positions)if(Number.isInteger(p)&&p>=0&&p<20000)words.push([p,word]);}const text=words.sort((a,b)=>a[0]-b[0]).map(x=>x[1]);const sentences=text.join(' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().split(/(?<=[.!?。！？])\s+(?=[A-Z0-9一-龥])/);
- const finding=sentences.slice(1).find(x=>/results? (show|indicat|suggest|reveal)|we (found|find|show|demonstrate)|significantly|improved by/i.test(x));
- return [...new Set([sentences[0],finding||sentences.at(-1)])].join(' ').slice(0,950);}
+ const lines=[...new Set(sentences.filter(x=>x.length>24 && /[.!?。！？]$/.test(x)))];
+ if(lines.length<3)return '';
+ if(lines.length<=5)return lines.join(' ');
+ const method=lines.findIndex((x,i)=>i>0&&/here we|we (use|develop|apply|present|examine|investigate|analy)|using |this study/i.test(x));
+ const finding=lines.findIndex((x,i)=>i>0&&/results? (show|indicat|suggest|reveal)|we (found|find|show|demonstrate)|significantly|improved by/i.test(x));
+ const indices=new Set([0,method>0?method:1,finding>0?finding:lines.length-2,lines.length-2,lines.length-1]);
+ return lines.filter((_,i)=>indices.has(i)).join(' ');
+}
 function experts(w){const a=(w.authorships||[]).filter(a=>a.author?.display_name&&a.author.type!=='organization'&&a.author.type!=='software-agent'&&(a.author.orcid||a.author.id));const ordered=[...a.filter(a=>a.is_corresponding||a.author_position==='first'),...a];const seen=new Set();return ordered.filter(a=>{const id=a.author.orcid||a.author.id;if(seen.has(id))return false;seen.add(id);return true;}).slice(0,2).map(a=>({name:a.author.display_name,url:a.author.orcid||a.author.id})).filter(a=>url(a.url)!=='#');}
 function paper(w){const text=w.zhAbstract,source=w.primary_location?.source?.display_name||'研究论文';const people=experts(w);return '<article class="research-paper"><h3><a href="'+escape(url(w.doi||w.primary_location?.landing_page_url||w.id))+'" target="_blank" rel="noopener noreferrer">'+escape(w.zhTitle)+'</a></h3><p class="research-meta">'+escape(w.publication_date)+' · '+escape(source)+' · <a href="'+escape(url(w.doi||w.primary_location?.landing_page_url))+'" target="_blank" rel="noopener noreferrer">原文</a></p>'+(text?'<p class="research-abstract">'+escape(text)+'</p>':'')+'<p class="research-experts">相关专家：'+people.map(p=>'<a href="'+escape(url(p.url))+'" target="_blank" rel="noopener noreferrer">'+escape(p.name)+'</a>').join(' · ')+'</p></article>';}
 
@@ -38,16 +44,33 @@ form.onsubmit=async e=>{
  status.textContent='检索中…';
  try{
  const today=new Date().toISOString().slice(0,10);
+ // Print or electronic ISSNs. Editorial shortlist, not a live quartile database.
+ const flagship='0028-0836|0036-8075';
+ const specialist=[
+ '1752-0894','1758-678X','2058-7546','2398-9629','2397-334X','2522-5839','2041-1723','2375-2548','0027-8424',
+ '2157-846X',
+ '0034-4257','0924-2716','0196-2892','0094-8276','1680-7316','1461-023X','1354-1013','0168-1923',
+ '0306-2619','0196-8904','1364-0321','2542-4351','1754-5692','0013-936X','0043-1397','1476-1122','1749-4885','2058-5276','0092-8674','0140-6736','0028-4793'
+ ].join('|');
+ const cutoff=new Date();cutoff.setUTCFullYear(cutoff.getUTCFullYear()-2);
+ async function retrieve(issns){
  const u=new URL('https://api.openalex.org/works');
- u.search=new URLSearchParams({filter:'title_and_abstract.search:'+translate(topic).replace(/[|:]/g,' ')+',to_publication_date:'+today+',is_retracted:false,has_abstract:true,type:article',sort:'publication_date:desc',per_page:'12',select:'id,title,doi,publication_date,authorships,primary_location,abstract_inverted_index'});
+ u.search=new URLSearchParams({filter:'title_and_abstract.search:'+translate(topic).replace(/[|:]/g,' ')+',primary_location.source.issn:'+issns+',to_publication_date:'+today+',is_retracted:false,has_abstract:true,type:article',sort:'publication_date:desc',per_page:'12',select:'id,title,doi,publication_date,authorships,primary_location,abstract_inverted_index'});
  const response=await fetch(u,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
  if(!response.ok)throw Error();
+ return (await response.json()).results;
+ }
+ const groups=await Promise.allSettled([retrieve(flagship),retrieve(specialist)]);
+ if(groups.every(g=>g.status==='rejected'))throw Error();
+ const [main,other]=groups.map(g=>g.value||[]);
+ const recent=w=>w.publication_date>=cutoff.toISOString().slice(0,10);
+ const ranked=[...main.filter(recent),...other.filter(recent),...[...main,...other].filter(w=>!recent(w)).sort((a,b)=>b.publication_date.localeCompare(a.publication_date))];
  const seen=new Set();
- const works=(await response.json()).results.filter(w=>{
+ const works=ranked.filter(w=>{
  const key=w.title?.trim().toLowerCase();
  if(!key||seen.has(key)||!w.publication_date||w.publication_date>today||!experts(w).length||url(w.doi||w.primary_location?.landing_page_url)==='#'||abstract(w.abstract_inverted_index).length<35)return false;
  seen.add(key);return true;
- }).sort((a,b)=>b.publication_date.localeCompare(a.publication_date)).slice(0,4);
+ }).slice(0,4).sort((a,b)=>b.publication_date.localeCompare(a.publication_date));
  if(ticket!==generation)return;
  status.textContent='翻译中…';
  const papers=(await Promise.allSettled(works.map(async w=>{
