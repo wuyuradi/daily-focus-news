@@ -1,0 +1,43 @@
+name: Refresh public news archive
+on:
+  schedule:
+    - cron: '20 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: refresh-public-archive
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Read published repository
+        run: git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/news"
+      - name: Refresh and validate archive
+        working-directory: ${{ runner.temp }}/news
+        run: node scripts/sync-archive.mjs
+      - name: Publish only changed archive
+        working-directory: ${{ runner.temp }}/news
+        shell: bash
+        run: |
+          if git diff --quiet -- briefs.json; then exit 0; fi
+          node --input-type=module <<'NODE'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const sha=execFileSync('git',['rev-parse','HEAD:briefs.json'],{encoding:'utf8'}).trim();
+          const payload={message:'Refresh daily news archive',sha,content:readFileSync('briefs.json').toString('base64')};
+          writeFileSync(process.env.RUNNER_TEMP+'/brief-payload.json',JSON.stringify(payload));
+          NODE
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/briefs.json" --input "$RUNNER_TEMP/brief-payload.json" --silent
+      - name: Refresh the hosted Pages site
+        env:
+          MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          if test -f "$RUNNER_TEMP/brief-payload.json" || test "$MANUAL_RUN" = true; then
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
