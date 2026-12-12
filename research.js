@@ -44,14 +44,38 @@ form.onsubmit=async e=>{
  status.textContent='检索中…';
  try{
  const today=new Date().toISOString().slice(0,10);
- // Print or electronic ISSNs. Editorial shortlist, not a live quartile database.
+ // 2026 新锐分区一区. Reviewed title/ISSN pairs only.
+ // https://kjc.cdmc.edu.cn/art/2026/4/1/art_299_101218.html
+ const tierOne={
+  "0028-0836": "NATURE",
+  "0036-8075": "SCIENCE",
+  "1752-0894": "Nature Geoscience",
+  "1758-678X": "Nature Climate Change",
+  "2397-334X": "Nature Ecology & Evolution",
+  "2522-5839": "Nature Machine Intelligence",
+  "2041-1723": "Nature Communications",
+  "2375-2548": "Science Advances",
+  "0027-8424": "PROCEEDINGS OF THE NATIONAL ACADEMY OF SCIENCES OF THE UNITED STATES OF AMERICA",
+  "2157-846X": "Nature Biomedical Engineering",
+  "0034-4257": "REMOTE SENSING OF ENVIRONMENT",
+  "0924-2716": "ISPRS JOURNAL OF PHOTOGRAMMETRY AND REMOTE SENSING",
+  "0196-2892": "IEEE TRANSACTIONS ON GEOSCIENCE AND REMOTE SENSING",
+  "1680-7316": "ATMOSPHERIC CHEMISTRY AND PHYSICS",
+  "0168-1923": "AGRICULTURAL AND FOREST METEOROLOGY",
+  "0306-2619": "APPLIED ENERGY",
+  "0196-8904": "ENERGY CONVERSION AND MANAGEMENT",
+  "1749-4885": "Nature Photonics",
+  "0028-4793": "NEW ENGLAND JOURNAL OF MEDICINE",
+  "0960-1481": "Renewable Energy",
+  "2397-3722": "npj Climate and Atmospheric Science",
+  "0256-1530": "ADVANCES IN ATMOSPHERIC SCIENCES",
+  "2212-0947": "Weather and Climate Extremes",
+  "2694-1589": "Journal of Remote Sensing",
+  "1548-1603": "GIScience & Remote Sensing",
+  "1674-9871": "Geoscience Frontiers"
+};
  const flagship='0028-0836|0036-8075';
- const specialist=[
- '1752-0894','1758-678X','2058-7546','2398-9629','2397-334X','2522-5839','2041-1723','2375-2548','0027-8424',
- '2157-846X',
- '0034-4257','0924-2716','0196-2892','0094-8276','1680-7316','1461-023X','1354-1013','0168-1923',
- '0306-2619','0196-8904','1364-0321','2542-4351','1754-5692','0013-936X','0043-1397','1476-1122','1749-4885','2058-5276','0092-8674','0140-6736','0028-4793'
- ].join('|');
+ const specialist=Object.keys(tierOne).slice(2).join('|');
  const cutoff=new Date();cutoff.setUTCFullYear(cutoff.getUTCFullYear()-2);
  async function retrieve(issns){
  const u=new URL('https://api.openalex.org/works');
@@ -67,6 +91,8 @@ form.onsubmit=async e=>{
  const ranked=[...main.filter(recent),...other.filter(recent),...[...main,...other].filter(w=>!recent(w)).sort((a,b)=>b.publication_date.localeCompare(a.publication_date))];
  const seen=new Set();
  const works=ranked.filter(w=>{
+ const journal=w.primary_location?.source;
+ if(![journal?.issn_l,...(journal?.issn||[])].some(id=>Object.hasOwn(tierOne,id)))return false;
  const key=w.title?.trim().toLowerCase();
  if(!key||seen.has(key)||!w.publication_date||w.publication_date>today||!experts(w).length||url(w.doi||w.primary_location?.landing_page_url)==='#'||abstract(w.abstract_inverted_index).length<35)return false;
  seen.add(key);return true;
