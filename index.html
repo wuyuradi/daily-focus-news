@@ -56,7 +56,7 @@ function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'||u.proto
 function inline(s){const parts=[];s=s.replace(/!?\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g,(m,label,url)=>{let h=m.startsWith('!')?'<img src="'+esc(safeUrl(url))+'" alt="'+esc(label)+'" loading="lazy" referrerpolicy="no-referrer">':'<a href="'+esc(safeUrl(url))+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';parts.push(h);return '\u0000'+(parts.length-1)+'\u0000';});s=esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');return s.replace(/\u0000(\d+)\u0000/g,(_,n)=>parts[+n]);}
 function render(md){const lines=md.replace(/\r/g,'').split('\n');let out=[],para=[],table=[],list=false,section=0;
 function flush(){if(para.length){out.push('<p>'+inline(para.join(' '))+'</p>');para=[];}if(table.length){let rows=table.filter(r=>!/^\|?\s*:?-{2,}/.test(r));out.push('<div class="tablewrap"><table>'+rows.map((r,i)=>'<tr>'+r.replace(/^\||\|$/g,'').split('|').map(c=>'<'+(i?'td':'th')+'>'+inline(c.trim())+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>');table=[];}if(list){out.push('</ul>');list=false;}}
-for(const line of lines){if(!line.trim()){flush();continue;}if(line.startsWith('|')){if(para.length||list)flush();table.push(line);continue;}const head=line.match(/^(#{1,6})\s+(.+)$/);if(head){flush();let text=head[2];if(section===0&&(/20\d{2}年\d+月\d+日|英国时间/.test(text)))continue;const major=/^[一二三四五六七八九十]+[、.．]/.test(text);let level=major?2:3;let id=major?'section-'+(++section):'';out.push('<h'+level+(id?' id="'+id+'"':'')+'>'+inline(text)+'</h'+level+'>');continue;}if(/^---+$/.test(line.trim())){flush();out.push('<hr>');continue;}if(/^[-*]\s/.test(line)){if(para.length||table.length)flush();if(!list){out.push('<ul>');list=true;}out.push('<li>'+inline(line.slice(2))+'</li>');continue;}if(list||table.length)flush();para.push(line);}flush();return out.join('');}
+for(const line of lines){if(!line.trim()){flush();continue;}if(line.startsWith('|')){if(para.length||list)flush();table.push(line);continue;}const head=line.match(/^(#{1,6})\s+(.+)$/);if(head){flush();let text=head[2];if(section===0&&(/20\d{2}年\d+月\d+日|英国时间/.test(text)))continue;const major=/^[一二三四五六七八九十]+[、.．]/.test(text)||(head[1]==='##'&&/^[1-5]\. /.test(text));let level=major?2:3;let id=major?'section-'+(++section):'';out.push('<h'+level+(id?' id="'+id+'"':'')+'>'+inline(text)+'</h'+level+'>');continue;}if(/^---+$/.test(line.trim())){flush();out.push('<hr>');continue;}if(/^[-*]\s/.test(line)){if(para.length||table.length)flush();if(!list){out.push('<ul>');list=true;}out.push('<li>'+inline(line.slice(2))+'</li>');continue;}if(list||table.length)flush();para.push(line);}flush();return out.join('');}
 let archivePromise;
 async function api(path){
   archivePromise??=fetch(new URL('briefs.json',document.baseURI),{cache:'no-cache'}).then(async r=>{if(!r.ok)throw Error('归档暂时无法读取');return r.json();}).catch(e=>{archivePromise=null;throw e;});
@@ -68,7 +68,23 @@ async function api(path){
 
 function nav(){const headings=Array.from($('article').querySelectorAll('h2[id]'));const html=headings.map(h=>'<a href="#'+h.id+'">'+esc(h.textContent.replace(/^[一二三四五六七八九十]+[、.．]/,''))+'</a>').join('');$('nav').innerHTML=html;$('mobileNav').innerHTML=html;}
 function historyList(){$('total').textContent=all.length+'期';$('dates').innerHTML=all.map(r=>'<button type="button" data-date="'+r.date+'" class="'+(r.date===active?'active':'')+'">'+r.date+'</button>').join('');}
-async function show(date){const seq=++requestSeq;active=date;$('status').textContent='正在读取 '+date+'…';$('results').hidden=true;$('article').hidden=true;try{const r=await api('/api/brief/'+date);if(seq!==requestSeq)return;const d=new Date(date+'T12:00:00Z');$('dateHeading').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/London'}).format(d);$('weekday').textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Europe/London'}).format(d)+' · 英国时间';$('summary').textContent=r.summary;$('summary').hidden=!r.summary;$('notice').hidden=!r.partial;$('notice').textContent='本期历史记录可能不完整。';$('status').textContent=r.quality==='archive'?'历史简报':'';$('article').innerHTML=render(r.body);$('article').hidden=false;window.dispatchEvent(new CustomEvent('brief-rendered',{detail:{date:r.date}}));nav();historyList();const u=new URL(location.href);u.searchParams.set('date',date);u.searchParams.delete('q');history.replaceState(null,'',u);document.title=date+'｜每日重点新闻简报';}catch(e){if(seq!==requestSeq)return;$('dateHeading').textContent=date;$('status').textContent=e.message;$('summary').hidden=true;$('notice').hidden=true;$('nav').innerHTML='';$('mobileNav').innerHTML='';}}
+let edition=null;
+function displayEdition(){
+ if(!edition)return;
+ const useEnglish=document.documentElement.lang==='en-GB';
+ const current=useEnglish?'en':'zh';
+ if(edition.shown===current)return;
+ const research=$('researchModule');
+ const text=useEnglish?edition.en:edition.zh;
+ $('summary').textContent=useEnglish?'':edition.summary;
+ $('summary').hidden=useEnglish||!edition.summary;
+ $('article').innerHTML=render(text||'This issue has no English edition yet.');
+ if(research){const first=$('article').querySelector('#section-1');if(first)first.before(research);else $('article').prepend(research)}
+ edition.shown=current;
+}
+async function show(date){const seq=++requestSeq;active=date;$('status').textContent='正在读取 '+date+'…';$('results').hidden=true;$('article').hidden=true;try{const r=await api('/api/brief/'+date);if(seq!==requestSeq)return;const d=new Date(date+'T12:00:00Z');$('dateHeading').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/London'}).format(d);$('weekday').textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Europe/London'}).format(d)+' · 英国时间';$('summary').textContent=r.summary;$('summary').hidden=!r.summary;$('notice').hidden=!r.partial;$('notice').textContent='本期历史记录可能不完整。';$('status').textContent=r.quality==='archive'?'历史简报':'';const [zh,en]=r.body.split(/^<!-- EN-GB -->\s*$/m);
+ edition=en?.trim()||date>='2026-12-14'?{zh,en,summary:r.summary}:null;
+ $('article').innerHTML='';if(edition)displayEdition();else $('article').innerHTML=render(zh);$('article').hidden=false;window.dispatchEvent(new CustomEvent('brief-rendered',{detail:{date:r.date}}));nav();historyList();const u=new URL(location.href);u.searchParams.set('date',date);u.searchParams.delete('q');history.replaceState(null,'',u);document.title=date+'｜每日重点新闻简报';}catch(e){if(seq!==requestSeq)return;$('dateHeading').textContent=date;$('status').textContent=e.message;$('summary').hidden=true;$('notice').hidden=true;$('nav').innerHTML='';$('mobileNav').innerHTML='';}}
 $('dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(b)show(b.dataset.date);});$('latest').onclick=()=>{if(all[0])show(all[0].date);};
 
 (async()=>{try{const r=await api('/api/briefs');all=r.briefs;historyList();const p=new URLSearchParams(location.search);if(p.get('date')||all[0])await show(p.get('date')||all[0].date);else{$('dateHeading').textContent='等待首期简报';$('status').textContent='云端归档已就绪，首期内容尚未发布。';}}catch(e){$('dateHeading').textContent='暂时无法读取';$('status').textContent=e.message;}})();
@@ -169,7 +185,7 @@ async function batch(lines,signal){
  }
  lines.forEach((line,i)=>memory.set(line,british(parts[i].trim())));
 }
-function spacing(){
+function spacing(){if(edition)return;
  for(const el of $('article').querySelectorAll('strong,a')){
  const before=el.previousSibling,after=el.nextSibling;
  if(before?.nodeType===3&&/[a-z0-9]$/i.test(before.data)&&/^[a-z0-9]/i.test(el.textContent))before.data+=' ';
@@ -180,9 +196,9 @@ for(const [k,v] of Object.entries({"Anthropic更新前沿模型风险判断；�
 let token;
 async function renderLang(){
  token?.abort();const job=token=new AbortController(),en=english();
- interfaceText();
+ interfaceText();displayEdition();
  const nodes=[],groups=new Map();
- for(const parent of [$('article'),$('summary')]){
+ for(const parent of (edition?[$('researchModule')].filter(Boolean):[$('article'),$('summary')])){
  const walker=document.createTreeWalker(parent,NodeFilter.SHOW_TEXT);
  while(walker.nextNode())nodes.push(walker.currentNode);
  }
