@@ -1,7 +1,10 @@
 name: Refresh public news archive
 on:
   schedule:
-    - cron: '20 * * * *'
+    - cron: '8,23,38,53 8-12 * * *'
+    - cron: '23 0-7,13-23 * * *'
+  push:
+    paths: ['.github/workflows/sync.yml', 'scripts/sync-archive.mjs']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,7 +23,12 @@ jobs:
         run: git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/news"
       - name: Refresh and validate archive
         working-directory: ${{ runner.temp }}/news
-        run: node scripts/sync-archive.mjs
+        run: |
+          for delay in 0 15 45; do
+            sleep "$delay"
+            if node scripts/sync-archive.mjs; then exit 0; fi
+          done
+          exit 1
       - name: Publish only changed archive
         working-directory: ${{ runner.temp }}/news
         shell: bash
