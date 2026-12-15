@@ -144,7 +144,7 @@ function archiveArt(title,num,section){
  const bank=path('M-185 -62L0 -150L185 -62Z',paper)+box(-164,-56,328,17,gold)+repeat(6,i=>box(-151+55*i,-33,26,133,paper,2)+box(-157+i*55,97,38,12,gold))+box(-177,114,354,15,paper)+box(-197,135,394,14,paper);
  let graphic='',label='';
  const pick=(name,scene)=>{label=name;graphic=scene};
- const t=title.replace(/^[^｜]*｜/,'').replace(/\*\*/g,'');
+ const t=title.replace(/^\d{2}｜/,'').replace(/\*\*/g,'');
  if(/卫星|遥感|太阳辐射|气溶胶|Landsat|地球观测|雷达|气象监测|航天|空间站|NASA|太空|月球/.test(t)){
  pick('卫星观测',repeat(70,()=>dot(rand()*960,rand()*240,rand()*2,paper))+dot(491,1200,978,mid)+dot(491,1209,979,'#2475a2')+path('M105 324Q284 221 410 242L382 280L475 321L425 400H260Z',sky)+path('M558 109L286 351H628Z','#cef8ee44')+group(550,112,.92,box(-230,-8,460,16,gold)+group(-250,-46,.56,panels)+group(70,-46,.56,panels)+box(-58,-48,116,100,gold,8)+box(-33,-40,66,76,ink,6)+path('M-58 55Q0 128 58 55Z',paper)+dot(0,87,7,mid),17))
  }else if(/风电|风能|太阳能|光伏|可再生|清洁能源|电力|电网|新能源|储能|电池/.test(t)){
@@ -161,7 +161,9 @@ function archiveArt(title,num,section){
  pick('医疗健康',town+box(303,76,354,300,paper,12)+box(446,110,68,168,'#bc4c49')+box(395,161,170,68,'#bc4c49')+box(425,300,110,76,ink)+path('M0 209H220L246 164L276 253L303 210H368M578 210H665L698 138L738 268L775 209H960',gold,6))
  }else if(/教育|学校|大学|考试|学生|学费|学位|招生|教师|学徒|高校|科研基金/.test(t)){
  pick('教育与研究',sun+town+group(480,215,1.12,path('M-262 65L0 106L262 65V100L0 149L-262 100Z',gold)+path('M-245 -12Q-80 -36 0 62Q72 -32 245 -12V66L0 114L-245 66Z',paper)+box(-125,-82,250,65,dark)+path('M-225 -95L0 -170L225 -95L0 -20Z',ink)+path('M0 -95L187 -81V-5',gold,6)+dot(187,-4,10,gold)))
- }else if(/铁路|列车|交通|地铁|火车|出行|公交|航班|运输|机场/.test(t)){
+ }else if(/航班|机场|航空交通|航线/.test(t)){
+ pick('航空出行',sun+group(66,217,.82,cloud)+group(675,285,1.2,cloud)+group(486,185,1,path('M-238 -5L-287 -88L-251 -88L-175 -22H-73L-147 -150H-97L47 -22H194Q240 -22 266 6Q253 24 195 24H41L-98 134H-143L-78 24H-196Z',paper)+path('M-182 3H192',sky,5)+box(173,-13,36,10,ink),-9))
+ }else if(/铁路|列车|交通|地铁|火车|出行|公交/.test(t)){
  pick('公共交通',sun+town+box(0,307,960,93,dark)+group(102,142,1,box(0,0,750,160,paper,47)+box(0,104,750,23,gold)+repeat(9,i=>box(33+i*79,24,61,54,ink,9))+repeat(4,i=>dot(81+i*193,157,24,dark)+dot(81+i*193,157,10,sky)))+path('M0 327H960M0 353H960',paper,4))
  }else if(/房价|房贷|租金|住房|住宅|楼市|房产|家庭|生活成本/.test(t)){
  pick('住房与家庭',sun+town+repeat(4,i=>group(28+i*238,195,1,box(0,0,192,168,i%2?paper:gold)+path('M-17 2L96 -96L209 2Z',dark)+box(58,71,47,97,ink)+box(125,46,43,55,sky))))
@@ -169,7 +171,7 @@ function archiveArt(title,num,section){
  pick('人员往来',sun+group(347,192,1.17,globe,18)+group(623,190,1,box(-108,-134,216,268,dark,16)+box(-93,-124,4,245,gold)+group(6,-20,.39,globe)+box(-47,72,109,6,gold),12))
  }else if(/央行|CPI|PMI|生产率|就业|失业|利率|加息|降息|美联储|银行|国债|货币|通胀|物价|预算|财政|税|贷款|工资|GDP|经济增长/.test(t)){
  pick('宏观经济',sun+town+group(458,195,1.1,bank)+group(706,348,1,stack)+group(790,348,.67,stack))
- }else if(/股|证券|估值|行情|市场|指数|上市|融资|财报|投资|美元|英镑|汇率|英伟达业绩/.test(t)){
+ }else if(/股市|股票|股价|股指|证券|估值|行情|金融市场|指数|上市|融资|财报|汇率|英伟达业绩|纳斯达克|道琼斯|标普500/.test(t)||(/市场|投资|美元|英镑/.test(t)&&!/AI|芯片|人工智能|科技|模型|智能体|Meta|Google|英伟达|算力/.test(t))){
  pick('金融市场',town+group(269,193,.84,globe,-15)+group(554,310,1.5,stack)+group(720,310,1,stack)+group(648,324,.83,stack)+path('M0 350H960',gold,3))
  }else if(/AI|芯片|人工智能|量子|模型|机器人|算力|数据中心|OpenAI|DeepSeek|科技|智能体|网络安全|网络攻击|Anthropic|Claude|英伟达|Google|微软|Meta|苹果|技术/.test(t)){
  pick('数字技术',repeat(90,()=>dot(rand()*960,rand()*400,rand()*2,mid))+group(480,200,1.08,chip,rand()*24-12))
