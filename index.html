@@ -264,4 +264,36 @@ select.onchange=()=>{root.lang=select.value;renderLang()};
 window.addEventListener('brief-rendered',()=>queueMicrotask(renderLang));
 new MutationObserver(events=>{if(english()&&events.some(e=>[...e.addedNodes].some(n=>n.id==='researchModule')))renderLang()}).observe($('article'),{childList:true});
 new MutationObserver(()=>{const el=$('researchStatus');if(english()&&fixed[el.textContent])el.textContent=fixed[el.textContent]}).observe($('researchStatus'),{childList:true});
-})();</script></body></html>
+})();</script><script>
+(()=>{
+ const article=document.getElementById('article');
+ const timers=new WeakMap();
+ function stop(img){clearTimeout(timers.get(img));watch.unobserve(img)}
+ function alternate(img){
+  if(!img.isConnected||img.dataset.fallback||img.naturalWidth)return;
+  stop(img);
+  const line=img.closest('.photo-line')||img.parentElement;
+  let h=line.previousElementSibling;
+  while(h&&!h.matches('h2,h3'))h=h.previousElementSibling;
+  const en=document.documentElement.lang==='en-GB';
+  const title=(h?.textContent||document.querySelector('.brand').textContent).replace(/^\d+[｜. ]+/,'');
+  const chunks=title.match(en?/.{1,43}(?:\s|$)|.{1,43}/gu:/.{1,22}/gu)||[];
+  const label=en?'Briefing illustration':'简报示意图';
+  const graph='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="390" viewBox="0 0 1000 390"><rect width="1000" height="390" fill="#112f47"/><g stroke="#328687" opacity=".55" fill="none">'+Array.from({length:13},(_,i)=>'<circle cx="990" cy="10" r="'+(65+i*21)+'"/>').join('')+'</g><g font-family="Arial,Microsoft YaHei,sans-serif"><text x="54" y="76" font-size="29" fill="#8ce5d5">DAILY FOCUS  /  '+esc(active)+'</text>'+chunks.slice(0,4).map((s,i)=>'<text x="54" y="'+(157+i*56)+'" font-size="'+(en?33:39)+'" fill="white">'+esc(s.trim()+(i===3&&chunks.length>4?'…':''))+'</text>').join('')+'</g></svg>';
+  img.dataset.fallback='true';img.alt=label;
+  const caption=line.nextElementSibling;
+  if(caption?.classList.contains('photo-caption'))caption.hidden=true;
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(graph);
+ }
+ const watch=new IntersectionObserver(entries=>{for(const entry of entries){
+   const img=entry.target;
+   if(!entry.isIntersecting||img.naturalWidth||img.dataset.fallback)continue;
+   watch.unobserve(img);timers.set(img,setTimeout(()=>alternate(img),18000));
+ }},{rootMargin:'300px'});
+ article.addEventListener('error',e=>{if(e.target.matches('img'))alternate(e.target)},true);
+ article.addEventListener('load',e=>{if(e.target.matches('img'))stop(e.target)},true);
+ new MutationObserver(()=>{watch.disconnect();article.querySelectorAll('img:not([data-fallback])').forEach(img=>{
+  if(img.complete){if(!img.naturalWidth)alternate(img)}else watch.observe(img);
+ })}).observe(article,{childList:true});
+})();
+</script></body></html>
