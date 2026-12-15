@@ -54,6 +54,13 @@ html[lang=en-GB] .resources small{max-width:70%}
 .article p.photo-caption{width:55%;margin:7px auto 1.1rem;text-align:center;font-size:.875em;line-height:1.55;color:var(--muted);overflow-wrap:anywhere}
 .archive-note{font-size:.86em;color:var(--muted);margin:0 0 1rem}.archive-note summary{cursor:pointer}
 .article{overflow-wrap:anywhere}
+.histChart,.historicalLab{background:#f3f7f8;border:1px solid #d5e3e5;border-radius:9px;margin:18px auto;padding:16px 20px;font-size:.91rem;max-width:680px}
+.histChart figcaption,.historicalLab small{color:#526575;display:block;margin-bottom:12px}
+.histChart div{display:grid;grid-template-columns: minmax(5em,1fr) 2fr minmax(4em,1fr);gap:10px;align-items:center}
+.histChart i{position:relative;background:#dce7e8;height:10px}.histChart b{position:absolute;background:#00756b;height:100%}.histChart strong{text-align:right}
+.historicalLab label{display:block;margin:10px 0}.historicalLab input{width:100%;display:block;accent-color:#006d62}.historicalLab output{float:right;font-weight:bold;color:#006d62}
+.historicalLab .numbers{white-space:pre-line;font-variant-numeric:tabular-nums;border-top:1px solid #cbdadf;padding:10px 0}.historicalLab button{font:inherit;border:1px solid #b7cace;background:white;padding:2px 10px;border-radius:5px;color:#006d62;cursor:pointer}
+@media(max-width:600px){.historicalLab,.histChart{padding:12px;font-size:13px}.histChart div{grid-template-columns:1fr 1fr 1fr}}
 </style></head><body><header class="top"><div class="top-inner"><div class="brand">每日重点新闻简报</div><div class="langTools"><select id="language" aria-label="语言 / Language" autocomplete="off"><option value="zh-CN" selected>简体中文</option><option value="en-GB">British English</option></select><button class="top-latest" id="latest" type="button">最新一期</button></div></div></header><div class="shell"><aside class="rail"><form id="researchForm" class="research-search"><label for="researchQuery">研究主题</label><input id="researchQuery" type="search" maxlength="120" placeholder="遥感、气溶胶、光伏…" autocomplete="off"><div class="research-actions"><button class="button primary" id="researchSubmit" type="submit">搜索</button><button class="button" id="researchClear" type="button" hidden>清除</button></div><span id="researchStatus" class="research-status" role="status" aria-live="polite"></span></form><p class="eyebrow">阅读导航</p><nav id="nav"></nav><div class="archive-title"><strong>历史简报</strong><span id="total">—</span></div><div id="dates" class="date-list"></div></aside><main><header class="masthead"><div class="date-block"><p class="edition">每日09:00</p><h1 id="dateHeading">正在读取简报</h1><div class="subtitle"><span id="weekday" class="subdate">Europe/London</span></div></div><div class="resources" aria-label="科研数据下载"><a id="dataPortal" target="_blank" rel="noopener noreferrer"></a><div class="deck"></div></div><div class="header-share"><img class="header-qr" id="shareQr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAzQAAAM0AQAAAABFCVraAAAFg0lEQVR4nO3dTZKrNgAAYURlj2+Q+x8rN4ATkAIE+gEcpuENWfS3ePEMYKp6XGUFCzmMzW8Y2l85TdN4HsZujN0YuzF2Y+zG2I2xG2M3xm6M3Ri7MXZj7MbYjbEbYzfGbozdGLsxdmPsxtiNsRtjN8Zu0LjZberi7462jmOfPzp9gqj378PYjbEbYzfGbozdmFe6dWmwUA4NhhDyH9POfdOE8Pc4hvDZfnc43vB1wNiNsRtjN8ZujN2Yt7qFxfxu/03IdllHD9+ewNcBYzfGbozdGLsxdmP+N92G6c0/XStIlwn+iRvS1lvneUjreRC7MXZj7MbYjbEb89f3zeHg0bj82E3/HabxwhCW333j34exG2M3xm6M3Ri7MW+ND8Z6h66fxgL9umGYxgld/DEcHHEyUvB1wNiNsRtjN8ZujN2YV7oNIVPtOH+0MM9FbLYf548W4obP9yfwdcDYjbEbYzfGbozdmBeuH4wHm8fyn/RZwrhcSUj/nF86mPk6YOzG2I2xG2M3xm7M+9cPZvOvl4fTFYI4STGUtzum+YlDfutCcRODrwPGbozdGLsxdmPsxrw1/yDqttsR5hmIq3lWYljmJKT5B+s1hfRj/gQLXweM3Ri7MXZj7MbYjXll/cQuXghIP8Zd5jf7dJmg23ZOig3VM7t+ItbyQ3/E8zB2Y+zG2I2xG1S+yxcjhWrM0J+tkNgdr5ro+OAB7RNPcoHnYezG2I2xG2M3qLoGkI8FZsXiR6fXD5psazUxwesHd7S3jr7O8zB2Y+zG2I2xG7S7dDBL1w+Kd/t8a58PJqqPIHYXG/x+JqilB/6Q52HsxtiNsRtjNyabnzjPO4wzC4+WQUrzDodpQuI8UzGtpLhX/Na/D2M3xm6M3Ri7MXZjXrl/YdhuRFjf8tehwWe9dSHb+bNsSPcvrMOK8WDM4OuAsRtjN8ZujN0YuzEv3L8wZpMLmvJuhGLCQVNvXaceVJ8q+PnCA9onnuQCz8PYjbEbYzfGbkz5+UK8QpD+3z9eHFhXSMy/pGnYVk1cl0hw/YPntX/gOY94HsZujN0YuzF2g6q7Gr+sYXC0RMLs6MKC9zc+o33oef6L52HsxtiNsRtjN+jo/oX8dsfq1oVZV66qXK2jVO3i/Qt3tLeOvs7zMHZj7MbYjbEbdHRx4Hjrt2sFzdk6CY4P7mlvHn+V52HsxtiNsRtjN+h0BFCtlFRdZxjrBQ9OFmh2fHBPe/P4qzwPYzfGbozdGLtBu+sH+zsUjj9u6MrVk6qPJdadHR/c0948/irPw9iNsRtjN8Zu0PHkw+LtPd+vP3uWvnxUf3uTfx/GbozdGLsxdmPsxrz3/Y3jbsGD40sHXf7+nz9jMXHR8cE97c3jr/I8jN0YuzF2Y+zGZOsf5KserP/EJQ3m1RDTWolDKJdb/qyP1iN2iy3694FaeuAPeR7GbozdGLsxdmOK9ZEq61t+vnUeKXTxnzgWSLsUR/j9Cw9on3iSCzwPYzfGbozdGLsxRbfTjwzWrWHSTOKjIYTd1INh2+Vzcp4/qPU8iN0YuzF2Y+zG2A2q5h/E3+5XUow7n8xEaM6e1PkH97Q3j7/K8zB2Y+zG2I2xG1N8f+OR4msW0vcyjvmG7VE2/6AvP27w78PYjbEbYzfGbozdmFe+3/nIOgMx/87nrj+Zf1BNa8z4OmDsxtiNsRtjN8ZuzFvjg/HKQcN0/0L9KN7EsJvluPB1wNiNsRtjN8ZujN2YV8YHw+7Nfb2Ncb6/MRTf5dz12bWCtPNu4LDwdcDYjbEbYzfGbozdmN/qFi5dMLht8HXA2I2xG2M3xm6M3Ri7MXZj7MbYjbEbYzfGbozdGLsxdmPsxtiNsRtjN8ZujN0YuzF2Y+zG2I35re9n+hdsizUH/UoqGAAAAABJRU5ErkJggg==" width="112" height="112" alt="每日重点新闻简报固定首页二维码，扫码即可阅读"><div class="qr-actions"><a id="downloadQr" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAzQAAAM0AQAAAABFCVraAAAFg0lEQVR4nO3dTZKrNgAAYURlj2+Q+x8rN4ATkAIE+gEcpuENWfS3ePEMYKp6XGUFCzmMzW8Y2l85TdN4HsZujN0YuzF2Y+zG2I2xG2M3xm6M3Ri7MXZj7MbYjbEbYzfGbozdGLsxdmPsxtiNsRtjN8Zu0LjZberi7462jmOfPzp9gqj378PYjbEbYzfGbozdmFe6dWmwUA4NhhDyH9POfdOE8Pc4hvDZfnc43vB1wNiNsRtjN8ZujN2Yt7qFxfxu/03IdllHD9+ewNcBYzfGbozdGLsxdmP+N92G6c0/XStIlwn+iRvS1lvneUjreRC7MXZj7MbYjbEb89f3zeHg0bj82E3/HabxwhCW333j34exG2M3xm6M3Ri7MW+ND8Z6h66fxgL9umGYxgld/DEcHHEyUvB1wNiNsRtjN8ZujN2YV7oNIVPtOH+0MM9FbLYf548W4obP9yfwdcDYjbEbYzfGbozdmBeuH4wHm8fyn/RZwrhcSUj/nF86mPk6YOzG2I2xG2M3xm7M+9cPZvOvl4fTFYI4STGUtzum+YlDfutCcRODrwPGbozdGLsxdmPsxrw1/yDqttsR5hmIq3lWYljmJKT5B+s1hfRj/gQLXweM3Ri7MXZj7MbYjXll/cQuXghIP8Zd5jf7dJmg23ZOig3VM7t+ItbyQ3/E8zB2Y+zG2I2xG1S+yxcjhWrM0J+tkNgdr5ro+OAB7RNPcoHnYezG2I2xG2M3qLoGkI8FZsXiR6fXD5psazUxwesHd7S3jr7O8zB2Y+zG2I2xG7S7dDBL1w+Kd/t8a58PJqqPIHYXG/x+JqilB/6Q52HsxtiNsRtjNyabnzjPO4wzC4+WQUrzDodpQuI8UzGtpLhX/Na/D2M3xm6M3Ri7MXZjXrl/YdhuRFjf8tehwWe9dSHb+bNsSPcvrMOK8WDM4OuAsRtjN8ZujN0YuzEv3L8wZpMLmvJuhGLCQVNvXaceVJ8q+PnCA9onnuQCz8PYjbEbYzfGbkz5+UK8QpD+3z9eHFhXSMy/pGnYVk1cl0hw/YPntX/gOY94HsZujN0YuzF2g6q7Gr+sYXC0RMLs6MKC9zc+o33oef6L52HsxtiNsRtjN+jo/oX8dsfq1oVZV66qXK2jVO3i/Qt3tLeOvs7zMHZj7MbYjbEbdHRx4Hjrt2sFzdk6CY4P7mlvHn+V52HsxtiNsRtjN+h0BFCtlFRdZxjrBQ9OFmh2fHBPe/P4qzwPYzfGbozdGLtBu+sH+zsUjj9u6MrVk6qPJdadHR/c0948/irPw9iNsRtjN8Zu0PHkw+LtPd+vP3uWvnxUf3uTfx/GbozdGLsxdmPsxrz3/Y3jbsGD40sHXf7+nz9jMXHR8cE97c3jr/I8jN0YuzF2Y+zGZOsf5KserP/EJQ3m1RDTWolDKJdb/qyP1iN2iy3694FaeuAPeR7GbozdGLsxdmOK9ZEq61t+vnUeKXTxnzgWSLsUR/j9Cw9on3iSCzwPYzfGbozdGLsxRbfTjwzWrWHSTOKjIYTd1INh2+Vzcp4/qPU8iN0YuzF2Y+zG2A2q5h/E3+5XUow7n8xEaM6e1PkH97Q3j7/K8zB2Y+zG2I2xG1N8f+OR4msW0vcyjvmG7VE2/6AvP27w78PYjbEbYzfGbozdmFe+3/nIOgMx/87nrj+Zf1BNa8z4OmDsxtiNsRtjN8ZuzFvjg/HKQcN0/0L9KN7EsJvluPB1wNiNsRtjN8ZujN2YV8YHw+7Nfb2Ncb6/MRTf5dz12bWCtPNu4LDwdcDYjbEbYzfGbozdmN/qFi5dMLht8HXA2I2xG2M3xm6M3Ri7MXZj7MbYjbEbYzfGbozdGLsxdmPsxtiNsRtjN8ZujN0YuzF2Y+zG2I35re9n+hdsizUH/UoqGAAAAABJRU5ErkJggg==" download="每日重点新闻简报-分享二维码.png">保存</a><button id="copyShareLink" type="button">复制</button></div><span id="shareFeedback" class="sr-only" role="status" aria-live="polite"></span></div></header><nav id="mobileNav" class="mobile-nav"></nav><p id="status" class="status" role="status" aria-live="polite"></p><div id="notice" class="notice" hidden></div><p id="summary" class="summary" hidden></p><section id="results" class="results" hidden aria-label="搜索结果"></section><article id="article" class="article" aria-label="简报正文" hidden></article><footer class="foot">每日重点新闻简报</footer></main></div><script>
 const $=id=>document.getElementById(id);let all=[],active='',requestSeq=0;
 
@@ -71,10 +78,206 @@ function archiveGraphic(row,en){
  const alt=(en?'Graphic: ':'图：')+title+(en?' · based on the archived report.':'（根据本期报道整理）。');
  return ['<img alt="'+esc(title)+'" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'">',alt];
 }
-function render(md){const lines=md.replace(/\r/g,'').split('\n');let out=[],para=[],table=[],list=false,section=0;
+
+function completeArchive(date,body){
+ if(date==='2026-10-22'&&!body.includes('## 03｜'))return body.trimEnd()+`
+
+## 03｜🇬🇧 英国能源政策
+### 英国批准北海 Jackdaw 天然气项目
+
+**同期资料补编 · 10 月 21 日**
+
+英国政府批准北海 Jackdaw 海上天然气项目。项目运营方 Adura 由壳牌与挪威国家能源公司合资成立。运营方预计，项目可在数周内开始供气，产量达到峰值时有望使英国大陆架天然气产量增加约 6%。
+
+这里的 6% 指英国大陆架产量的预期增幅，不能直接用于估算家庭账单降幅。要判断实际影响，还需看投产进度、进口气价和冬季需求。
+
+[来源：标普全球能源，10 月 21 日](https://www.spglobal.com/energy/en/news-research/latest-news/natural-gas/102126-uk-approves-high-profile-jackdaw-gas-development)
+
+## 04｜🌍 国际能源供应
+### 国际能源署署长对明年石油供应恢复持谨慎态度
+
+**同期资料补编 · 10 月 21 日**
+
+国际能源署署长比罗尔在能源转型会议上表示，海湾地区的供应受到冲击后，他当时看不到全球石油市场在 2027 年恢复常态的可信路径。他还提醒，能源危机正在分散各国对气候变化的政策注意力。
+
+这是一项风险判断。观察后续变化时，可分别跟踪实际出口量、航运恢复情况和库存变化，单日油价回落不足以说明供应已经恢复。
+
+[来源：Business Recorder，10 月 21 日](https://www.brecorder.com/news/40445215/iea-sees-little-chance-of-oil-market-normalisation-next-year)
+
+## 05｜📈 亚洲金融市场
+### 芯片股回落，日经指数早盘下跌
+
+**同期资料补编 · 10 月 22 日**
+
+据路透报道，东京市场芯片股回吐前一个交易日的部分涨幅。格林尼治时间 01:37，日经指数报 64,128.54 点，下跌 0.8%，前一交易日上涨 0.9%。报道提到，投资者对下一年度人工智能相关资本支出保持谨慎。
+
+上述为早盘快照。判断这轮调整是否从芯片板块扩散，还需对照更广泛的市场指数与后续企业投资指引。
+
+[来源：路透，经 Business Recorder 刊载](https://www.brecorder.com/news/40445432)`;
+ if(date==='2026-12-05')return body.replace(/当前基准利率为4%。此次会议对英国房贷、\s*$/,'当前基准利率为4%。\\n\\n**补编｜** 可关注后续利率决定对浮动房贷、定期存款以及即将到期的固定利率贷款再融资成本的影响。'.replaceAll('\\n','\n'));
+ if(date==='2026-12-06')return body.replace(/本期共17条新闻、政策及科研进展，另附科研深度\s*$/,'**补编｜** 本期共17条新闻、政策及科研进展，另附科研深度分析。');
+ if(date==='2026-12-09')return body.replace(/\| 国际产业\s*$/,'| 国际产业（补编） | 欧盟批准19个境外战略矿产项目，关注供应链保障 | 见第12条 |');
+ return body;
+}
+
+function archiveArt(title,num,section){
+ const palette=[['#073450','#409da6','#efcc72'],['#172851','#7074ae','#ffa878'],['#143747','#48a499','#ffe0a1'],['#29294a','#ac6369','#ffcf78'],['#14416a','#65b6da','#f9d482']];
+ let seed=73;for(const ch of active+title)seed=(seed*31+ch.charCodeAt(0))>>>0;
+ const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+ const [ink,sky,gold]=palette[seed%palette.length],paper='#eff9f4',mid='#99dfdb',dark='#122e44';
+ const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+ const path=(d,c,sw=0)=>'<path d="'+d+'" '+(sw?'stroke="'+c+'" stroke-width="'+sw+'" fill="none" stroke-linecap="round" stroke-linejoin="round"':'fill="'+c+'"')+'/>';
+ const box=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>';
+ const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const group=(x,y,scale,s,angle=0)=>'<g transform="translate('+x+' '+y+') scale('+scale+') rotate('+angle+')">'+s+'</g>';
+ const sun=dot(135+rand()*700,70+rand()*85,47+rand()*40,gold);
+ const hills=repeat(3,i=>path('M0 '+(210+50*i)+' Q250 '+(80+rand()*180)+' 480 '+(205+i*45)+' T960 '+(120+rand()*190+i*45)+'V400H0Z',[sky,ink,dark][i]));
+ const town=repeat(18,i=>{const h=60+Math.floor(rand()*150);return group(i*56,370-h,1,box(0,0,52,h,ink)+repeat(Math.floor(h/21),j=>box(9,10+j*21,34,4,rand()>.4?sky:gold)))});
+ const water=box(0,282,960,118,ink)+repeat(45,()=>box(rand()*920,286+rand()*110,12+rand()*82,2,rand()>.88?gold:sky));
+ const cloud=group(0,0,1,dot(12,0,25,paper)+dot(54,-21,42,paper)+dot(96,-2,27,paper)+box(12,-8,83,33,paper));
+ const wind=path('M-6 185L-2 0H3L7 185Z',paper)+repeat(3,i=>group(0,0,1,path('M-4 0L-8 -29L0 -107L6 -30L4 0Z',paper),i*120-16))+dot(0,0,9,ink);
+ const panels=repeat(4,i=>group(0,i*23,1,repeat(7,j=>box(j*46,0,44,21,j%2?'#28648a':'#24547b'))));
+ const chip=repeat(4,j=>group(0,0,1,repeat(9,i=>path('M'+(i*22-88)+' -92v-38l'+(i-4)*18+' -46v-76',mid,3)+dot(i*22-88,-126,5,gold)),90*j))+box(-120,-120,240,240,dark,20)+box(-105,-105,210,210,sky,13)+box(-96,-96,192,192,ink,12)+repeat(5,i=>repeat(5,j=>box(-78+i*32,-78+j*32,27,27,rand()>.8?gold:sky,4)));
+ const globe=dot(0,0,141,ink)+repeat(4,i=>'<ellipse rx="'+(34+i*36)+'" ry="141" stroke="'+mid+'" fill="none" stroke-width="2"/>')+repeat(5,i=>path('M-'+Math.sqrt(19881-(i-2)**2*2500)+' '+(i-2)*50+'H'+Math.sqrt(19881-(i-2)**2*2500),mid,2));
+ const tree=box(-4,-4,8,65,dark)+path('M0 -138L-40 -48H-25L-57 14H57L26 -48H41Z',ink);
+ const stack=repeat(5,i=>box(0,-i*17,100,16,gold,7)+box(15,-i*17+3,5,9,ink));
+ const bank=path('M-185 -62L0 -150L185 -62Z',paper)+box(-164,-56,328,17,gold)+repeat(6,i=>box(-151+55*i,-33,26,133,paper,2)+box(-157+i*55,97,38,12,gold))+box(-177,114,354,15,paper)+box(-197,135,394,14,paper);
+ let graphic='',label='';
+ const pick=(name,scene)=>{label=name;graphic=scene};
+ const t=title.replace(/^[^｜]*｜/,'').replace(/\*\*/g,'');
+ if(/卫星|遥感|太阳辐射|气溶胶|Landsat|地球观测|雷达|气象监测|航天|空间站|NASA|太空|月球/.test(t)){
+ pick('卫星观测',repeat(70,()=>dot(rand()*960,rand()*240,rand()*2,paper))+dot(491,1200,978,mid)+dot(491,1209,979,'#2475a2')+path('M105 324Q284 221 410 242L382 280L475 321L425 400H260Z',sky)+path('M558 109L286 351H628Z','#cef8ee44')+group(550,112,.92,box(-230,-8,460,16,gold)+group(-250,-46,.56,panels)+group(70,-46,.56,panels)+box(-58,-48,116,100,gold,8)+box(-33,-40,66,76,ink,6)+path('M-58 55Q0 128 58 55Z',paper)+dot(0,87,7,mid),17))
+ }else if(/风电|风能|太阳能|光伏|可再生|清洁能源|电力|电网|新能源|储能|电池/.test(t)){
+ pick('电力与能源',sun+hills+group(696,128,1.1,wind)+group(840,182,.72,wind)+group(554,212,.57,wind)+'<g transform="translate(102 236) skewX(-22) scale(1.35)">'+box(-5,-5,330,102,paper)+panels+'</g>')
+ }else if(/雷暴|厄尔尼诺|El Niño|变暖|气温|气象|降水|降雨|暴雨|风暴|气象|天气|气候|高温|降温|寒潮|洪|降雪|暴风|预警/.test(t)){
+ pick('气象与气候',sun+hills+group(186,152,1.3,cloud)+group(526,116,1.9,cloud)+repeat(32,()=>path('M'+(125+rand()*690)+' '+(184+rand()*137)+'l-9 22',mid,3)))
+ }else if(/碳|森林|生态|植被|环境|污染|生物多样性|农业/.test(t)){
+ pick('生态环境',sun+hills+repeat(16,i=>group(i*68,308+rand()*55,.48+rand()*.95,tree)))
+  }else if(/Jackdaw|北海天然气|气田|海上油/.test(t)){
+ pick('海上能源',sun+water+group(392,137,1,repeat(3,i=>path('M'+(i*95)+' 32v130',dark,17))+path('M-41 34H243V60H-41Z',gold)+box(-16,-3,87,38,paper)+path('M83 27L116 -121L148 27M85 24L134 -51H99L146 23M115 -91L232 -50V0',dark,9)+box(145,2,56,32,ink)))
+ }else if(/石油|油价|油气|原油|油轮|天然气|OPEC|液化气|航运|港口|海峡|海运/.test(t)){
+ pick('能源与海运',sun+water+group(167,120,1,path('M0 104H639L590 186H82Z',dark)+path('M42 155H608L590 186H82Z',gold)+box(75,12,103,91,paper)+box(61,15,134,20,ink)+box(95,-23,27,35,gold)+repeat(4,i=>box(201+i*95,53,89,50,i%2?sky:gold,8))+path('M206 50H564',paper,4)))
+ }else if(/医疗|健康|医院|NHS|疫苗|疾病|卫生|药物|癌|流感|病毒|诊断/.test(t)){
+ pick('医疗健康',town+box(303,76,354,300,paper,12)+box(446,110,68,168,'#bc4c49')+box(395,161,170,68,'#bc4c49')+box(425,300,110,76,ink)+path('M0 209H220L246 164L276 253L303 210H368M578 210H665L698 138L738 268L775 209H960',gold,6))
+ }else if(/教育|学校|大学|考试|学生|学费|学位|招生|教师|学徒|高校|科研基金/.test(t)){
+ pick('教育与研究',sun+town+group(480,215,1.12,path('M-262 65L0 106L262 65V100L0 149L-262 100Z',gold)+path('M-245 -12Q-80 -36 0 62Q72 -32 245 -12V66L0 114L-245 66Z',paper)+box(-125,-82,250,65,dark)+path('M-225 -95L0 -170L225 -95L0 -20Z',ink)+path('M0 -95L187 -81V-5',gold,6)+dot(187,-4,10,gold)))
+ }else if(/铁路|列车|交通|地铁|火车|出行|公交|航班|运输|机场/.test(t)){
+ pick('公共交通',sun+town+box(0,307,960,93,dark)+group(102,142,1,box(0,0,750,160,paper,47)+box(0,104,750,23,gold)+repeat(9,i=>box(33+i*79,24,61,54,ink,9))+repeat(4,i=>dot(81+i*193,157,24,dark)+dot(81+i*193,157,10,sky)))+path('M0 327H960M0 353H960',paper,4))
+ }else if(/房价|房贷|租金|住房|住宅|楼市|房产|家庭|生活成本/.test(t)){
+ pick('住房与家庭',sun+town+repeat(4,i=>group(28+i*238,195,1,box(0,0,192,168,i%2?paper:gold)+path('M-17 2L96 -96L209 2Z',dark)+box(58,71,47,97,ink)+box(125,46,43,55,sky))))
+  }else if(/签证|移民|入境|出境|免签|护照/.test(t)){
+ pick('人员往来',sun+group(347,192,1.17,globe,18)+group(623,190,1,box(-108,-134,216,268,dark,16)+box(-93,-124,4,245,gold)+group(6,-20,.39,globe)+box(-47,72,109,6,gold),12))
+ }else if(/央行|CPI|PMI|生产率|就业|失业|利率|加息|降息|美联储|银行|国债|货币|通胀|物价|预算|财政|税|贷款|工资|GDP|经济增长/.test(t)){
+ pick('宏观经济',sun+town+group(458,195,1.1,bank)+group(706,348,1,stack)+group(790,348,.67,stack))
+ }else if(/股|证券|估值|行情|市场|指数|上市|融资|财报|投资|美元|英镑|汇率|英伟达业绩/.test(t)){
+ pick('金融市场',town+group(269,193,.84,globe,-15)+group(554,310,1.5,stack)+group(720,310,1,stack)+group(648,324,.83,stack)+path('M0 350H960',gold,3))
+ }else if(/AI|芯片|人工智能|量子|模型|机器人|算力|数据中心|OpenAI|DeepSeek|科技|智能体|网络安全|网络攻击|Anthropic|Claude|英伟达|Google|微软|Meta|苹果|技术/.test(t)){
+ pick('数字技术',repeat(90,()=>dot(rand()*960,rand()*400,rand()*2,mid))+group(480,200,1.08,chip,rand()*24-12))
+ }else if(/英国|英格兰|伦敦|苏格兰|威尔士|移民|签证/.test(t)){
+ pick('英国公共事务',sun+town+box(304,94,100,245,paper)+path('M293 94L354 8L415 94Z',ink)+dot(354,148,41,ink)+dot(354,148,34,gold)+path('M354 124V148L374 162',ink,5)+water)
+ }else{
+ pick('国际动态',sun+town+group(480,184,1.06,globe,-16)+repeat(4,i=>path('M'+(100+i*80)+' 288Q480 '+(-75+i*39)+' '+(851-i*53)+' 280',gold,3))+repeat(7,i=>dot(120+i*120,150+rand()*125,8,paper)))
+ }
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="'+ink+'"/><stop offset="1" stop-color="'+sky+'"/></linearGradient></defs>'+box(0,0,960,400,'url(#s)')+graphic+'</svg>';
+ return '<p class="photo-line"><img style="aspect-ratio:12/5;height:auto" alt="'+esc(t)+'" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'"></p><p class="photo-caption">'+esc(label)+' · 主题示意图</p>';
+}
+
+const chartRows={
+'12-10':[['2025 年|2026 年',[36.3,35.5]],['道琼斯|标普500|纳斯达克',[-0.01,0.01,0.16]]],
+'12-09':[['10月 CPI|11月 CPI|10月核心 CPI|11月核心 CPI|10月 PPI|11月 PPI',[.7,.6,.8,.8,5.7,5.3]],['道琼斯|标普500|纳斯达克',[.6,.5,.8]]],
+'12-08':[['10月出口|11月出口|10月进口|11月进口',[35.2,30.2,41.6,41.8]]],
+'12-05':[['英国 2026|英国 2027|英国 2028|澳大利亚 2026|澳大利亚 2027|澳大利亚 2028',[1.6,1.2,1.3,2,1.3,1.9]]],
+'12-04':[['持续至3月|3月至5月',[100,80],'%','约']],
+'12-03':[['道琼斯|标普500|纳斯达克',[.63,-.04,-.45]]],
+'12-02':[['三季度环比|三季度同比',[.3,1.9]]],
+'12-01':[['中国10月|中国11月|印度10月|印度11月',[52,51.6,54.7,55.7],'']],
+'11-29':[['进口|出口|逆差',[3653,2158,1495],' 亿美元']],
+'11-28':[['道琼斯|标普500|纳斯达克',[1.18,1.6,2.31]]],
+'11-27':[['2025 年|2026 年初值',[20.4,7.7],' 万人']],
+'11-26':[['GDP 初值|GDP 修订值|PCE 同比|核心 PCE 同比',[3.4,4.3,3.8,3.3]]],
+'11-25':[['9月 CPI|10月 CPI|9月截尾均值|10月截尾均值',[4.3,4.9,3.6,3.8]]]};
+function recoveredChart(id){
+ const [names,values,unit='%',prefix='']=chartRows[active.slice(5)][id],max=Math.max(...values.map(Math.abs)),mixed=values.some(v=>v<0);
+ return '<figure class="histChart"><figcaption>据当期数据重绘</figcaption>'+names.split('|').map((n,i)=>'<div><span>'+n+'</span><i><b style="left:'+(mixed?50:0)+'%;width:'+Math.abs(values[i])/max*(mixed?50:100)+'%;'+(values[i]<0?'transform:translateX(-100%);background:#ab4a30':'')+'"></b></i><strong>'+prefix+values[i]+unit+'</strong></div>').join('')+'</figure>';
+}
+
+const presets={'12-10':[40,4,25],'12-09':[25,60,3],'12-09b':[100,8,4,80],'12-08':[.3,20,45,5],'12-07':[.8,3,2012],'12-06':[600,80,100,.85],'12-05':[100,35,10],'12-04':[.2,.04,.8,.85,.15],'12-03':[.02,45,30],'12-02':[100,3,8,0],'12-01':[10,20,40,1.5],'11-30':[.4,1.5,5.5,1],'11-29':[800,.2,.25],'11-28':[900,200,20,50],'11-27':[100,15,8,60],'11-25':[800,50,40,.4]};
+function labHTML(key,chunk){
+ const controls=Array.from(chunk.matchAll(/^([^\n>]+)(?:\n\n(\*\*[^*\n]+\*\*))?\n\n> \*\*Slider\*\*[\s\S]*?Range:\*\* ([-.\d]+) to ([-.\d]+)\n>\n> \*\*Step:\*\* ([.\d]+)/gm));
+ return '<div class="historicalLab" data-lab="'+key+'"><small>重建算例 · 参数可调，非实测值</small>'+controls.map((m,i)=>'<label>'+esc([m[1],m[2]].join(' ').replaceAll('**','').replace('第周','（周序）'))+' <output></output><input type="range" min="'+m[3]+'" max="'+m[4]+'" step="'+m[5]+'" value="'+presets[key][i]+'"></label>').join('')+'<div class="numbers" aria-live="polite"></div><button type="button">重置</button></div>';
+}
+function runLab(el){
+ const values=Array.from(el.querySelectorAll('input'),i=>{i.previousElementSibling.textContent=i.value;return +i.value});
+ const [a,b,c,d,e]=values;
+ const fmt=x=>Number(x.toFixed(3)),pct=x=>fmt(x)+'%',sum=xs=>xs.reduce((m,n)=>m+n,0);
+ let s='',x,y,z;
+ const compare=(x,y,u)=>fmt(x)+u+' → '+fmt(y)+u+' · Δ '+fmt(y-x)+u+'（'+pct(100*(y/x-1))+'）';
+ switch(el.dataset.lab){
+ case '12-10':x=Array.from({length:52},(_,j)=>1-.7*Math.cos(2*Math.PI*j/52));s='事件期下降 '+pct(a)+' · 全年下降 '+pct(a*sum(x.slice(c-1,c+b-1))/sum(x))+'（52 周余弦季节曲线）';break;
+ case '12-09':x=t=>.6108*Math.exp(17.27*t/(t+237.3))*(1-b/100);s='VPD '+compare(x(a),x(a+c),' kPa');break;
+ case '12-09b':x=a*b*c/100;s=fmt(x)+' MWh · £'+fmt(x*d);break;
+ case '12-08':x=Math.cos(c*Math.PI/180);y=a*b/100/x;z=x*Math.log1p(d/100);s='AOD 高估 / 低估时直射辐射偏差 '+pct(Math.expm1(-y)*100)+' / +'+pct(Math.expm1(y)*100)+' · 双向容许误差 ±'+fmt(z)+'（±'+pct(100*z/a)+'）';break;
+ case '12-07':x=sum(Array.from({length:25},(_,j)=>2000+j>=c?j-12:0))*b/130;s='2000–2024 年趋势 '+fmt(a)+' → '+fmt(a+x)+' · 偏差 '+fmt(x)+' W/m²/10年';break;
+ case '12-06':x=a*c*d/1000;y=1.281552*b*c*d/1000;s='正态假设 · 中心 '+fmt(x)+' MW · 中央80%区间 '+fmt(x-y)+' – '+fmt(x+y)+' MW · 宽度 '+fmt(2*y)+' MW';break;
+ case '12-05':x=a*c/100;s='实际净排放 '+fmt(a-b)+' kt · 清单排放 '+fmt(a+x)+' kt · 净吸收 '+compare(b,b+x,' kt');break;
+ case '12-04':x=a*c*d/(1-a*e);s='表观反射率 '+fmt(b+x)+' · 路径 '+pct(b*100/(b+x))+' · 地表 '+pct(x*100/(b+x));break;
+ case '12-03':x=a*c/100/Math.cos(b*Math.PI/180);s='臭氧减少 / 增加时透过率变化 +'+pct(Math.expm1(x)*100)+' / '+pct(Math.expm1(-x)*100);break;
+ case '12-02':x=100*((1+b/100)*(1+c/100)+d/a-1);s='初始指数 '+a+' · 真实 '+pct(b)+' · 表观 '+pct(x)+' · 差 '+fmt(x-b)+' 个百分点';break;
+ case '12-01':x=8*(100-a);s='直射 / 散射（W/m²） '+fmt(800-8*b)+' / '+fmt(8*b)+' → '+fmt(x*(1-c/100))+' / '+fmt(x*c/100)+' · 光伏 '+pct(-a)+' · 生产力 '+pct(100*((1-a/100)*(100+c*(d-1))/(100+b*(d-1))-1));break;
+ case '11-30':x=h=>{let v=Array.from({length:10},(_,i)=>Math.exp(-.5*((i+.5-h)/d)**2));return v.map(y=>a*y/sum(v))};y=x(b);z=x(c);s='积分 AOD · A '+fmt(sum(y))+' / B '+fmt(sum(z))+'\n高度 km　A / B（km⁻¹）\n'+y.map((v,j)=>j+'–'+(j+1)+'　　 '+v.toFixed(5)+' / '+z[j].toFixed(5)).join('\n');break;
+ case '11-29':s='吸收辐照度 '+compare(a*(1-b),a*(1-c),' W/m²');break;
+ case '11-28':x=f=>a+(b-a)*f/100;s='辐照度 '+compare(x(c),x(d),' W/m²');break;
+ case '11-27':s='偏差电量 '+compare(a*b*d/6000,a*c*d/6000,' MWh');break;
+ case '11-25':x=t=>a*.1*(1-(t-25)*d/100);s='陆地 → 水面 '+compare(x(b),x(c),' kW');break;
+ }
+ el.querySelector('.numbers').textContent=s;
+}
+window.addEventListener('brief-rendered',()=>document.querySelectorAll('.historicalLab').forEach(el=>{
+ el.oninput=()=>runLab(el);el.querySelector('button').onclick=()=>{el.querySelectorAll('input').forEach(i=>i.value=i.defaultValue);runLab(el)};runLab(el)
+}));
+
+function restoreIssue(md){
+ const date=active;
+ if(date<'2026-10-20'||date>'2026-12-10')return md;
+ let text=completeArchive(date,md.replace(/\r/g,''));
+ let n=0,k=0;
+ text=text.replace(/\| 指数 \| 收盘点位 \| 涨跌幅 \|\n\|[-| ]+\|\n\n(?=（原交互)/,'| 指数 | 收盘点位 | 涨跌幅 |\n|---|---|---|\n| 道琼斯 | 50,738.80 | +0.6% |\n| 标普500 | 7,257.08 | +0.5% |\n| 纳斯达克 | 24,026.10 | +0.8% |\n\n[补编数据：美联社 12 月 8 日收盘报告](https://apnews.com/article/6070d27fec8b7d8d78c399395771e57e)\n\n')
+ .replace('来源：路透社12月8日市场综述。以上为上一交易日收盘数据','正文来源：路透社12月8日市场综述。图表按美联社收盘数据补绘')
+ .replace('11月27日单日及全周涨幅','11月27日单日涨幅').replace('前两个时段为接近100%，图中按100%近似表示','持续至3月的概率接近100%，图中按100%近似表示')
+ .replace('澳大利亚2026年季度实际GDP增长','澳大利亚2026年第三季度实际GDP增长').replace('季度环比增长率，单位：%','季度增长率，单位：%')
+ .replace('（原交互图表请回原聊天查看。）','@@chart0').replace('（原交互图表请回原聊天查看。）','@@chart1');
+ const labs=[];
+ text=text.replace(/^([^\n>]+)(?:\n\n\*\*[^*\n]+\*\*)?\n\n> \*\*Slider\*\*[\s\S]*?\[(?:恢复初始(?:实验)?参数|重置)\]/gm,chunk=>{
+ const key=date.slice(5)+(labs.length?'b':'');labs.push(labHTML(key,chunk));return '@@lab'+(labs.length-1);
+ });
+ const older=date<='2026-11-02';
+ const rows=text.split('\n'),output=[];
+ let section='';
+ for(let j=0;j<rows.length;j++){
+  let line=rows[j];
+  if(/^## [一二三四五]、/.test(line))section=line;
+  let match=line.match(/^(?:\*\*|#+ )?(\d{2})｜(.+)/);
+  if(older&&match&&rows[j+1]?.startsWith('### ')){section=line;output.push(line);line=rows[++j];match[2]=line.slice(4)}
+  if(match){
+   output.push(line,'','@@picture'+String(++n)+'|'+match[2].replaceAll('**',''),'');continue
+  }
+  if(/^\**(?:配图|图注|图片|图源|图)\s*[:：]/.test(line)&&line.length<110&&!line.includes(']('))continue;
+  if(/^(?:配图为|图片为|配图采用|配图选自|配图使用|图片选自|配图优先|图片优先|本期图片|本期配图)/.test(line)&&!line.includes(']('))line=line.replace(/^[^。]+。/,'');
+  output.push(line)
+ }
+ return {text:output.join('\n'),labs};
+}
+
+
+function render(md){const recovery=active<='2026-12-10'?restoreIssue(md):null;const lines=(recovery?.text||md).replace(/\r/g,'').split('\n');let out=[],para=[],table=[],list=false,section=0;
 function flush(){if(para.length){out.push('<p>'+inline(para.join(' '))+'</p>');para=[];}if(table.length){let rows=table.filter(r=>!/^\|?\s*:?-{2,}/.test(r));out.push('<div class="tablewrap"><table>'+rows.map((r,i)=>'<tr>'+r.replace(/^\||\|$/g,'').split('|').map(c=>'<'+(i?'td':'th')+'>'+inline(c.trim())+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>');table=[];}if(list){out.push('</ul>');list=false;}}
 let afterPhoto=false,graphic=null;const textOnly=!md.includes("!["),numberedArchive=!/^#{1,6}\s+[一二三四五][、.．]/m.test(md);
 for(const line of lines){
+if(recovery&&line.startsWith('@@')){flush();
+if(line.startsWith('@@picture'))out.push(archiveArt(line.slice(line.indexOf('|')+1),0,''));
+if(line.startsWith('@@chart'))out.push(recoveredChart(+line.slice(7)));
+if(line.startsWith('@@lab'))out.push(recovery.labs[+line.slice(5)]);
+continue}
 if(!line.trim()){flush();continue;}
 const caption=line.trim().replace(/^\*{1,2}|\*{1,2}$/g,'').trim();
 if(afterPhoto&&/^(?:图注|图|图片来源|图片|Image|Caption|Photo|Figure)\s*[:：]/i.test(caption)){
@@ -117,7 +320,7 @@ function displayEdition(){
  if(research){const first=$('article').querySelector('#section-1');if(first)first.before(research);else $('article').prepend(research)}
  edition.shown=current;
 }
-async function show(date){const seq=++requestSeq;active=date;$('status').textContent='正在读取 '+date+'…';$('results').hidden=true;$('article').hidden=true;try{const r=await api('/api/brief/'+date);if(seq!==requestSeq)return;const d=new Date(date+'T12:00:00Z');$('dateHeading').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/London'}).format(d);$('weekday').textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Europe/London'}).format(d)+' · 英国时间';$('summary').textContent=r.summary;$('summary').hidden=!r.summary;$('notice').hidden=!(r.partial||date==='2026-10-22');$('notice').textContent='本期历史记录可能不完整。';$('status').textContent=r.quality==='archive'?'历史简报':'';const [zh,en]=r.body.split(/^<!-- EN-GB -->\s*$/m);
+async function show(date){const seq=++requestSeq;active=date;$('status').textContent='正在读取 '+date+'…';$('results').hidden=true;$('article').hidden=true;try{const r=await api('/api/brief/'+date);if(seq!==requestSeq)return;const d=new Date(date+'T12:00:00Z');$('dateHeading').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/London'}).format(d);$('weekday').textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Europe/London'}).format(d)+' · 英国时间';$('summary').textContent=r.summary;$('summary').hidden=!r.summary;$('notice').hidden=!(r.partial||date==='2026-10-22');$('notice').textContent=date==='2026-12-08'?'本期按现存归档展示。':'本期含资料补编，原始记录不完整。';$('status').textContent=r.quality==='archive'?'历史简报':'';const [zh,en]=r.body.split(/^<!-- EN-GB -->\s*$/m);
  edition=en?.trim()||date>='2026-12-14'?{zh,en,summary:r.summary}:null;
  $('article').innerHTML='';if(edition)displayEdition();else $('article').innerHTML=render(zh);$('article').hidden=false;window.dispatchEvent(new CustomEvent('brief-rendered',{detail:{date:r.date}}));nav();historyList();const u=new URL(location.href);u.searchParams.set('date',date);u.searchParams.delete('q');history.replaceState(null,'',u);document.title=date+'｜每日重点新闻简报';}catch(e){if(seq!==requestSeq)return;$('dateHeading').textContent=date;$('status').textContent=e.message;$('summary').hidden=true;$('notice').hidden=true;$('nav').innerHTML='';$('mobileNav').innerHTML='';}}
 $('dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(b)show(b.dataset.date);});$('latest').onclick=()=>{if(all[0])show(all[0].date);};
@@ -183,7 +386,7 @@ window.addEventListener('language-change',()=>{show(index);label()});show(0);lab
 const select=$('language'),root=document.documentElement,english=()=>root.lang==='en-GB';
 const originals=new WeakMap(),memory=new Map(),han=/[\u3400-\u9fff]/;
 const labels={
- '.brand':'Daily News Briefing','.foot':'Daily News Briefing','#latest':'Latest issue','.research-search label':'Research topic','#researchSubmit':'Search','#researchClear':'Clear','.eyebrow':'Contents','.archive-title strong':'Past issues','.edition':'Daily at 09:00','#downloadQr':'Save','#copyShareLink':'Copy','#notice':'This archived issue may be incomplete.'
+ '.brand':'Daily News Briefing','.foot':'Daily News Briefing','#latest':'Latest issue','.research-search label':'Research topic','#researchSubmit':'Search','#researchClear':'Clear','.eyebrow':'Contents','.archive-title strong':'Past issues','.edition':'Daily at 09:00','#downloadQr':'Save','#copyShareLink':'Copy','#notice':'This archive may include reconstructed material.'
 };
 const fixed={'今日最重要的五个信号':'Five key developments today','一、人工智能与科技前沿':'AI and emerging technology','二、遥感生态与能源气象':'Remote sensing, ecology and energy meteorology','三、英国本地的生活指南':'Living in the UK','四、国际新闻与地缘政治':'World news and geopolitics','五、全球经济与金融投资':'Global economy, finance and investment','相关专家：':'Related experts: ','原文':'Original article','检索中…':'Searching…','翻译中…':'Translating…','暂无相关论文':'No matching articles','翻译暂不可用，请重试':'Translation unavailable. Please retry.','部分译文暂不可用':'Some translations are unavailable.','检索失败，请重试':'Search failed. Please retry.','历史简报':'Archived issue'};
 const original=n=>{if(!originals.has(n))originals.set(n,n.nodeValue);return originals.get(n)};
@@ -191,7 +394,7 @@ function interfaceText(){
  const en=english(),date=new Date(active+'T12:00:00Z');
  for(const [selector,label] of Object.entries(labels)){
  const el=document.querySelector(selector);if(!el)continue;
- if(!el.dataset.zh)el.dataset.zh=el.textContent;el.textContent=en?label:el.dataset.zh;
+ if(!el.dataset.zh||selector==='#notice'&&/[一-龥]/.test(el.textContent))el.dataset.zh=el.textContent;el.textContent=en?label:el.dataset.zh;
  }
  $('researchQuery').placeholder=en?'Remote sensing, aerosols…':'遥感、气溶胶、光伏…';
  $('total').textContent=all.length+(en?' issues':'期');
