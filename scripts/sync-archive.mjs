@@ -18,6 +18,14 @@ for(let i=0;i<list.briefs.length;i+=8){
     if(cached&&cached.updatedAt===row.updatedAt&&cached.summary===row.summary&&cached.quality===row.quality)return cached;
     const record=await get('/api/brief/'+row.date);
     if(record.date!==row.date||typeof record.body!=='string'||!record.body.trim())throw Error('Incomplete source record: '+row.date);
+    // Never let a regenerated card overwrite a verified photograph.
+    if (/^!\[.*\]\([^)\n]*\.svg\b|自绘|本站绘制|self[- ]drawn|in-house infographic/im.test(record.body)){
+      if(cached && !/\.svg\b|自绘/i.test(cached.body)){
+        console.warn('Rejected card revision for '+row.date);
+        return cached;
+      }
+      throw Error('Replace generated cards with sourced news photos: '+row.date);
+    }
     return record;
   })));
 }
