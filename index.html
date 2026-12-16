@@ -246,7 +246,12 @@ function signalsFirst(md){
 function render(md){const front=signalsFirst(md);md=front.body;const recovery=active<='2026-12-10'?restoreIssue(md):null;const lines=(recovery?.text||md).replace(/\r/g,'').split('\n');let out=[],para=[],table=[],list=false,section=0;
 function flush(){if(para.length){out.push('<p>'+inline(para.join(' '))+'</p>');para=[];}if(table.length){let rows=table.filter(r=>!/^\|?\s*:?-{2,}/.test(r));out.push('<div class="tablewrap"><table>'+rows.map((r,i)=>'<tr>'+r.replace(/^\||\|$/g,'').split('|').map(c=>'<'+(i?'td':'th')+'>'+inline(c.trim())+'</'+(i?'td':'th')+'>').join('')+'</tr>').join('')+'</table></div>');table=[];}if(list){out.push('</ul>');list=false;}}
 let afterPhoto=false,graphic=null;const textOnly=!md.includes("!["),numberedArchive=!/^#{1,6}\s+[一二三四五][、.．]/m.test(md);
+let skipCardCaption=false;
 for(const line of lines){
+if(skipCardCaption && line.trim()){
+ skipCardCaption=false;
+ if(/^\**(?:图注|图|图片来源|图片|Image|Caption|Photo|Figure)\s*[:：]/i.test(line.trim()))continue;
+}
 if(recovery&&line.startsWith('@@')){flush();
 if(line.startsWith('@@picture'))out.push(historicPhoto(line));
 if(line.startsWith('@@chart'))out.push(recoveredChart(+line.slice(7)));
@@ -262,6 +267,9 @@ if(afterPhoto){
  flush();
  const match=line.trim().match(/\]\((https?:\/\/.*)\)$/);
  const row=match&&archivePhotos[active+'|'+match[1]];
+ if(!row && /\.svg\b|自绘|本站绘制|self[- ]drawn|in-house infographic/i.test(line)){
+   skipCardCaption=true;graphic=null;afterPhoto=false;continue;
+ }
  graphic=row?creditedPicture(row):null;
  out.push('<p class="photo-line">'+(graphic?graphic[0]:inline(line.trim()))+'</p>');continue;
 }
