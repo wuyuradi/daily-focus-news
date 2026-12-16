@@ -70,17 +70,14 @@ $('copyShareLink').onclick=async()=>{try{await navigator.clipboard.writeText('ht
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'||u.protocol==='http:'?u.href:'#';}catch{return '#';}}
 function inline(s){const parts=[];s=s.replace(/!?\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)/g,(m,label,url)=>{let h=m.startsWith('!')?'<img src="'+esc(safeUrl(url))+'" alt="'+esc(label)+'" loading="lazy" referrerpolicy="no-referrer">':'<a href="'+esc(safeUrl(url))+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>';parts.push(h);return '\u0000'+(parts.length-1)+'\u0000';});s=esc(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');return s.replace(/\u0000(\d+)\u0000/g,(_,n)=>parts[+n]);}
-const archiveGraphics={"2026-12-14|https://www.pm.gov.au/sites/default/files/styles/thumbnail/public/2023-08/pm-albo-profile.png?itok=fuOcn55o":["AI · AUSTRALIA","澳大利亚网络防御合作","Anthropic","OpenAI","Google","参与对话的三家企业","Australian cyber defence","Three companies in the talks"],"2026-12-14|https://www.metoffice.gov.uk/binaries/content/gallery/winter-so-far-2-1.png":["UK · WEATHER","英国气象局预报","北部及西北部","其他地区","夜间","持续降雨、强风","多地干燥有风","雨带南移","UK weather forecast","North and NW","Elsewhere","Overnight","Rain, strong winds","Mostly dry, breezy","Rain moves south"],"2026-12-13|https://www.dcceew.gov.au/sites/default/files/styles/cards_responsive/public/images/chbp-news-tile.jpg?itok=AS8mmpXL":["AUSTRALIA · BATTERIES","澳大利亚家庭电池补贴调整提案","2027.03","2027.04","2029.12","14 kWh 以上下调","25 kWh 以上停止","拟结束计划"],"2026-12-13|https://edcintl.cr.usgs.gov/downloads/sciweb1/shared/fews/web/global/dekadal/etav5/graphics/d2003052_modisSSEBopETv5_actual_mm.png":["LANDSAT · USGS","按需蒸散发产品","1982","120 万+","田块尺度","数据起始年份","2020–2025 订购景数","地表蒸散发"],"2026-12-13|https://i.cdn.newsbytesapp.com/images/l95220261004143147.jpeg":["CANADA · INDIA","经贸协定谈判","7 轮","95%","2030","已完成谈判","拟覆盖双边贸易","贸易目标年份"],"2026-12-13|https://g20.org/assets/logo_main.png":["G20 · AI","英国提出的人工智能治理主张","迈阿密","人类控制","2027","峰会地点","政策主张","英国轮值主席年"],"2026-12-12|https://www.cgitoronto.gov.in/webImage/1769587412_4_11zon.jpg":["CANADA · INDIA","医疗人工智能黑客松","40 人","10 支","2 天","参赛青年","跨国团队","活动时长"],"2026-12-12|https://www.raf.mod.uk/sites/raf-beta/assets/MultiRole_July24/0x060a2b340101010201010f1213ca66cc0ea1f402940406806216000D3A0B02C3.jpeg":["UK · CONTRACT","英国公布的合同规模","38.5 亿英镑","10 年","2026.12","合同金额","合同期限","公布月份"],"2026-12-12|https://www.bssnews.net/assets/news_photos/2025/09/06/image-309039-1757127712.jpg":["G20 · MIAMI","迈阿密峰会前瞻","美中关系","乌克兰","全球经济","会前关注议题"],"2026-12-12|https://www150.statcan.gc.ca/pub/11-627-m/2024047/11-627-m2024047-eng.jpg":["CANADA · Q3","加拿大家庭财务指标","176.2%","177.2%","14.45%","此前债务收入比","本季债务收入比","本季债务偿付率"],"2026-12-12|https://image.newsletter.tf/image.php?q=FcpdEoAQFEDhFV2EYtoN109mkAmtPz2e-c41RusnpWZCKhHQVZLT69HX4R-Cd6EZwcy-1ETfV_1bkMitFBy0tQfILWgwyDjsArUQSjsmFWk1fg":["AUSTRALIA · PRODUCTIVITY","澳大利亚多因素生产率","16 个","11 个","68.75%","统计行业","生产率下降","下降行业占比"],"2026-12-11|https://www.ajot.com/images/uploads/article/Trump%2C_Xi.JPG":["US · CHINA","美中贸易休战进展","12 月 10 日","延长休战","G20","公开表态日期","美方表态","会前动向"],"2026-12-11|https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Pumpjack_near_Lubbock%2C_Texas.jpg/1280px-Pumpjack_near_Lubbock%2C_Texas.jpg":["OIL · 08:32 GMT","国际原油盘中价格（美元／桶）","85.62","77.59","约 5%","布伦特原油","WTI 原油","两者跌幅"],"2026-12-11|https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/European_Central_Bank_-_Building_under_construction_-_Frankfurt_-_Germany_-_03.jpg/1280px-European_Central_Bank_-_Building_under_construction_-_Frankfurt_-_Germany_-_03.jpg":["MONETARY POLICY","央行议息周前瞻","欧洲央行","英国央行","日本央行","加息预期","加息预期","政策沟通"]};
-function archiveGraphic(row,en){
- const special=en&&row.length>7;
- const title=special?row[row.length===8?6:8]:row[1];
- const values=special&&row.length>8?row.slice(9,12):row.slice(2,5);
- const labels=special&&row.length>8?row.slice(12,15):special?[row[7]]:row.length===8?[row[5]]:row.slice(5,8);
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="400" viewBox="0 0 1080 400"><rect width="1080" height="400" fill="#123047"/><path fill="#42c1ae" d="M0 0H1080V9H0Z"/><g font-family="Arial,Microsoft YaHei,sans-serif" fill="#fff"><text x="48" y="65" fill="#90e6d8" font-size="28" letter-spacing="2">'+esc(row[0])+'</text><text x="1030" y="65" text-anchor="end" font-size="28">'+esc(active)+'</text><text x="48" y="142" font-size="47" font-weight="bold">'+esc(title)+'</text><path d="M48 184H1032M367 212V304M713 212V304" stroke="#5d8999" stroke-width="2"/><g text-anchor="middle">'+values.map((v,i)=>'<text x="'+(194+346*i)+'" y="271" fill="#fbd59e" font-weight="bold" font-size="'+(v.length>9?34:42)+'">'+esc(v)+'</text>').join('')+labels.map((v,i)=>'<text x="'+(labels.length===1?540:194+346*i)+'" y="349" font-size="29">'+esc(v)+'</text>').join('')+'</g></g></svg>';
- const alt=(en?'Graphic: ':'图：')+title+(en?' · based on the archived report.':'（根据本期报道整理）。');
- return ['<img alt="'+esc(title)+'" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'">',alt];
+const archivePhotos={"2026-12-14|https://www.pm.gov.au/sites/default/files/styles/thumbnail/public/2023-08/pm-albo-profile.png?itok=fuOcn55o":["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Parliament_House_at_dusk%2C_Canberra_ACT.jpg/960px-Parliament_House_at_dusk%2C_Canberra_ACT.jpg","https://commons.wikimedia.org/wiki/File:Parliament_House_at_dusk,_Canberra_ACT.jpg","Thennicke","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],"2026-12-14|https://www.metoffice.gov.uk/binaries/content/gallery/winter-so-far-2-1.png":["https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/A_foggy_winter_morning.jpg/960px-A_foggy_winter_morning.jpg","https://commons.wikimedia.org/wiki/File:A_foggy_winter_morning.jpg","Abdul Momin","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],"2026-12-13|https://www.dcceew.gov.au/sites/default/files/styles/cards_responsive/public/images/chbp-news-tile.jpg?itok=AS8mmpXL":["https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Datacenter_Backup_Batteries.jpg/960px-Datacenter_Backup_Batteries.jpg","https://commons.wikimedia.org/wiki/File:Datacenter_Backup_Batteries.jpg","Jelson25","CC BY 3.0","https://creativecommons.org/licenses/by/3.0"],"2026-12-13|https://edcintl.cr.usgs.gov/downloads/sciweb1/shared/fews/web/global/dekadal/etav5/graphics/d2003052_modisSSEBopETv5_actual_mm.png":["https://upload.wikimedia.org/wikipedia/commons/a/a4/Landsat7photo.jpg","https://commons.wikimedia.org/wiki/File:Landsat7photo.jpg","NASA","Public domain",""],"2026-12-13|https://i.cdn.newsbytesapp.com/images/l95220261004143147.jpeg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/MAERSK_MC_KINNEY_M%C3%96LLER_%26_MARSEILLE_MAERSK_%2848694054418%29.jpg/960px-MAERSK_MC_KINNEY_M%C3%96LLER_%26_MARSEILLE_MAERSK_%2848694054418%29.jpg","https://commons.wikimedia.org/wiki/File:MAERSK_MC_KINNEY_M%C3%96LLER_%26_MARSEILLE_MAERSK_(48694054418).jpg","kees torn","CC BY-SA 2.0","https://creativecommons.org/licenses/by-sa/2.0"],"2026-12-13|https://g20.org/assets/logo_main.png":["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/London_Parliament_2007-1.jpg/960px-London_Parliament_2007-1.jpg","https://commons.wikimedia.org/wiki/File:London_Parliament_2007-1.jpg","Alvesgaspar","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0"],"2026-12-12|https://www.cgitoronto.gov.in/webImage/1769587412_4_11zon.jpg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Centre_for_International_Governance_Innovation_2.jpg/960px-Centre_for_International_Governance_Innovation_2.jpg","https://commons.wikimedia.org/wiki/File:Centre_for_International_Governance_Innovation_2.jpg","J2d50","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],"2026-12-12|https://www.raf.mod.uk/sites/raf-beta/assets/MultiRole_July24/0x060a2b340101010201010f1213ca66cc0ea1f402940406806216000D3A0B02C3.jpeg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Big_Ben_from_the_Westminster_Bridge.jpg/960px-Big_Ben_from_the_Westminster_Bridge.jpg","https://commons.wikimedia.org/wiki/File:Big_Ben_from_the_Westminster_Bridge.jpg","Ryan Schwark","CC0","https://creativecommons.org/publicdomain/zero/1.0/deed.en"],"2026-12-12|https://www.bssnews.net/assets/news_photos/2025/09/06/image-309039-1757127712.jpg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Brickell1.JPG/960px-Brickell1.JPG","https://commons.wikimedia.org/wiki/File:Brickell1.JPG","Comayagua99 at English Wikipedia","CC BY 3.0","https://creativecommons.org/licenses/by/3.0"],"2026-12-12|https://www150.statcan.gc.ca/pub/11-627-m/2024047/11-627-m2024047-eng.jpg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Toronto_Skyline_from_Snake_Island%2C_September_11_2026_%2801%29.jpg/960px-Toronto_Skyline_from_Snake_Island%2C_September_11_2026_%2801%29.jpg","https://commons.wikimedia.org/wiki/File:Toronto_Skyline_from_Snake_Island,_September_11_2026_(01).jpg","Dillan Payne","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],"2026-12-12|https://image.newsletter.tf/image.php?q=FcpdEoAQFEDhFV2EYtoN109mkAmtPz2e-c41RusnpWZCKhHQVZLT69HX4R-Cd6EZwcy-1ETfV_1bkMitFBy0tQfILWgwyDjsArUQSjsmFWk1fg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Sydney_CBD_aerial.jpg/960px-Sydney_CBD_aerial.jpg","https://commons.wikimedia.org/wiki/File:Sydney_CBD_aerial.jpg","Arran Bee","CC BY 2.0","https://creativecommons.org/licenses/by/2.0"],"2026-12-11|https://www.ajot.com/images/uploads/article/Trump%2C_Xi.JPG":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/White_House_north_and_south_sides.jpg/960px-White_House_north_and_south_sides.jpg","https://commons.wikimedia.org/wiki/File:White_House_north_and_south_sides.jpg","(top)Cezary p(bottom)MattWade","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],"2026-12-11|https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Pumpjack_near_Lubbock%2C_Texas.jpg/1280px-Pumpjack_near_Lubbock%2C_Texas.jpg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Pump_Jack.jpg/960px-Pump_Jack.jpg","https://commons.wikimedia.org/wiki/File:Pump_Jack.jpg","Sanjay Acharya","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0"],"2026-12-11|https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/European_Central_Bank_-_Building_under_construction_-_Frankfurt_-_Germany_-_03.jpg/1280px-European_Central_Bank_-_Building_under_construction_-_Frankfurt_-_Germany_-_03.jpg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Europ%C3%A4ische_Zentralbank_-_European_Central_Bank_%2819190136328%29_%28cropped%29.jpg/960px-Europ%C3%A4ische_Zentralbank_-_European_Central_Bank_%2819190136328%29_%28cropped%29.jpg","https://commons.wikimedia.org/wiki/File:Europ%C3%A4ische_Zentralbank_-_European_Central_Bank_(19190136328)_(cropped).jpg","Kiefer. from Frankfurt, Germany","CC BY-SA 2.0","https://creativecommons.org/licenses/by-sa/2.0"],"2026-12-15|https://wuyuradi.github.io/daily-focus-news/images/20261215-weather-zh.svg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/2016_Chmura_Cumulus_congestus_02.jpg/960px-2016_Chmura_Cumulus_congestus_02.jpg","https://commons.wikimedia.org/wiki/File:2016_Chmura_Cumulus_congestus_02.jpg","Jacek Halicki","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],"2026-12-15|https://wuyuradi.github.io/daily-focus-news/images/20261215-weather-en.svg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/2016_Chmura_Cumulus_congestus_02.jpg/960px-2016_Chmura_Cumulus_congestus_02.jpg","https://commons.wikimedia.org/wiki/File:2016_Chmura_Cumulus_congestus_02.jpg","Jacek Halicki","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],"2026-12-15|https://wuyuradi.github.io/daily-focus-news/images/20261215-canada.svg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Ottawa_-_ON_-_Stadtansicht.jpg/960px-Ottawa_-_ON_-_Stadtansicht.jpg","https://commons.wikimedia.org/wiki/File:Ottawa_-_ON_-_Stadtansicht.jpg","Wladyslaw","CC BY-SA 3.0","https://creativecommons.org/licenses/by-sa/3.0/"],"2026-12-15|https://wuyuradi.github.io/daily-focus-news/images/20261215-markets-zh.svg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/The_Tokyo_Stock_Exchange_-_main_room_2.jpg/960px-The_Tokyo_Stock_Exchange_-_main_room_2.jpg","https://commons.wikimedia.org/wiki/File:The_Tokyo_Stock_Exchange_-_main_room_2.jpg","Kakidai","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"],"2026-12-15|https://wuyuradi.github.io/daily-focus-news/images/20261215-markets-en.svg":["https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/The_Tokyo_Stock_Exchange_-_main_room_2.jpg/960px-The_Tokyo_Stock_Exchange_-_main_room_2.jpg","https://commons.wikimedia.org/wiki/File:The_Tokyo_Stock_Exchange_-_main_room_2.jpg","Kakidai","CC BY-SA 4.0","https://creativecommons.org/licenses/by-sa/4.0"]};
+function creditedPicture(row){
+ const [src,url,artist,lic,terms]=row;
+ const en=document.documentElement.lang==='en-GB';
+ const link=(u,t)=>'<a href="'+esc(safeUrl(u))+'" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a>';
+ const credit=(en?'File photo · ':'相关资料图 · ')+esc(artist||'Wikimedia Commons')+' · '+link(url,'Wikimedia Commons')+' · '+(terms?link(terms,lic):esc(lic));
+ return ['<img loading="lazy" referrerpolicy="no-referrer" src="'+esc(safeUrl(src))+'" alt="'+(en?'File photo':'相关资料图')+'">',credit];
 }
-
 function completeArchive(date,body){
  if(date==='2026-10-22'&&!body.includes('## 03｜'))return body.trimEnd()+`
 
@@ -132,76 +129,12 @@ function historicPhoto(line){
  const title=line.slice(line.indexOf('|')+1);
  const key=active.slice(5)+'-'+line.slice(9,line.indexOf('|')).padStart(2,'0');
  const entry=photoIndex?.[key];
- if(!entry)return archiveArt(title,0,'');
+ if(!entry)return '';
  const [url,source,by,license,terms]=entry;
  const link=(u,label)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(safeUrl(u))+'">'+esc(label)+'</a>';
  const credit=license?'相关资料图 · '+esc(by||'Wikimedia Commons')+' · '+link(source,'Wikimedia Commons')+' · '+(terms?link(terms,license):esc(license)):'原报道配图 · '+link(source,by);
  return '<p class="photo-line"><img data-archive-photo="'+esc(key)+'" src="'+esc(safeUrl(url))+'" alt="'+esc(license?'资料图 · '+title:title)+'" loading="lazy" referrerpolicy="no-referrer" decoding="async"></p><p class="photo-caption">'+credit+'</p>'
 }
-function archiveArt(title,num,section){
- const palette=[['#073450','#409da6','#efcc72'],['#172851','#7074ae','#ffa878'],['#143747','#48a499','#ffe0a1'],['#29294a','#ac6369','#ffcf78'],['#14416a','#65b6da','#f9d482']];
- let seed=73;for(const ch of active+title)seed=(seed*31+ch.charCodeAt(0))>>>0;
- const rand=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
- const [ink,sky,gold]=palette[seed%palette.length],paper='#eff9f4',mid='#99dfdb',dark='#122e44';
- const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
- const path=(d,c,sw=0)=>'<path d="'+d+'" '+(sw?'stroke="'+c+'" stroke-width="'+sw+'" fill="none" stroke-linecap="round" stroke-linejoin="round"':'fill="'+c+'"')+'/>';
- const box=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>';
- const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
- const group=(x,y,scale,s,angle=0)=>'<g transform="translate('+x+' '+y+') scale('+scale+') rotate('+angle+')">'+s+'</g>';
- const sun=dot(135+rand()*700,70+rand()*85,47+rand()*40,gold);
- const hills=repeat(3,i=>path('M0 '+(210+50*i)+' Q250 '+(80+rand()*180)+' 480 '+(205+i*45)+' T960 '+(120+rand()*190+i*45)+'V400H0Z',[sky,ink,dark][i]));
- const town=repeat(18,i=>{const h=60+Math.floor(rand()*150);return group(i*56,370-h,1,box(0,0,52,h,ink)+repeat(Math.floor(h/21),j=>box(9,10+j*21,34,4,rand()>.4?sky:gold)))});
- const water=box(0,282,960,118,ink)+repeat(45,()=>box(rand()*920,286+rand()*110,12+rand()*82,2,rand()>.88?gold:sky));
- const cloud=group(0,0,1,dot(12,0,25,paper)+dot(54,-21,42,paper)+dot(96,-2,27,paper)+box(12,-8,83,33,paper));
- const wind=path('M-6 185L-2 0H3L7 185Z',paper)+repeat(3,i=>group(0,0,1,path('M-4 0L-8 -29L0 -107L6 -30L4 0Z',paper),i*120-16))+dot(0,0,9,ink);
- const panels=repeat(4,i=>group(0,i*23,1,repeat(7,j=>box(j*46,0,44,21,j%2?'#28648a':'#24547b'))));
- const chip=repeat(4,j=>group(0,0,1,repeat(9,i=>path('M'+(i*22-88)+' -92v-38l'+(i-4)*18+' -46v-76',mid,3)+dot(i*22-88,-126,5,gold)),90*j))+box(-120,-120,240,240,dark,20)+box(-105,-105,210,210,sky,13)+box(-96,-96,192,192,ink,12)+repeat(5,i=>repeat(5,j=>box(-78+i*32,-78+j*32,27,27,rand()>.8?gold:sky,4)));
- const globe=dot(0,0,141,ink)+repeat(4,i=>'<ellipse rx="'+(34+i*36)+'" ry="141" stroke="'+mid+'" fill="none" stroke-width="2"/>')+repeat(5,i=>path('M-'+Math.sqrt(19881-(i-2)**2*2500)+' '+(i-2)*50+'H'+Math.sqrt(19881-(i-2)**2*2500),mid,2));
- const tree=box(-4,-4,8,65,dark)+path('M0 -138L-40 -48H-25L-57 14H57L26 -48H41Z',ink);
- const stack=repeat(5,i=>box(0,-i*17,100,16,gold,7)+box(15,-i*17+3,5,9,ink));
- const bank=path('M-185 -62L0 -150L185 -62Z',paper)+box(-164,-56,328,17,gold)+repeat(6,i=>box(-151+55*i,-33,26,133,paper,2)+box(-157+i*55,97,38,12,gold))+box(-177,114,354,15,paper)+box(-197,135,394,14,paper);
- let graphic='',label='';
- const pick=(name,scene)=>{label=name;graphic=scene};
- const t=title.replace(/^\d{2}｜/,'').replace(/\*\*/g,'');
- if(/卫星|遥感|太阳辐射|气溶胶|Landsat|地球观测|雷达|气象监测|航天|空间站|NASA|太空|月球/.test(t)){
- pick('卫星观测',repeat(70,()=>dot(rand()*960,rand()*240,rand()*2,paper))+dot(491,1200,978,mid)+dot(491,1209,979,'#2475a2')+path('M105 324Q284 221 410 242L382 280L475 321L425 400H260Z',sky)+path('M558 109L286 351H628Z','#cef8ee44')+group(550,112,.92,box(-230,-8,460,16,gold)+group(-250,-46,.56,panels)+group(70,-46,.56,panels)+box(-58,-48,116,100,gold,8)+box(-33,-40,66,76,ink,6)+path('M-58 55Q0 128 58 55Z',paper)+dot(0,87,7,mid),17))
- }else if(/风电|风能|太阳能|光伏|可再生|清洁能源|电力|电网|新能源|储能|电池/.test(t)){
- pick('电力与能源',sun+hills+group(696,128,1.1,wind)+group(840,182,.72,wind)+group(554,212,.57,wind)+'<g transform="translate(102 236) skewX(-22) scale(1.35)">'+box(-5,-5,330,102,paper)+panels+'</g>')
- }else if(/雷暴|厄尔尼诺|El Niño|变暖|气温|气象|降水|降雨|暴雨|风暴|气象|天气|气候|高温|降温|寒潮|洪|降雪|暴风|预警/.test(t)){
- pick('气象与气候',sun+hills+group(186,152,1.3,cloud)+group(526,116,1.9,cloud)+repeat(32,()=>path('M'+(125+rand()*690)+' '+(184+rand()*137)+'l-9 22',mid,3)))
- }else if(/碳|森林|生态|植被|环境|污染|生物多样性|农业/.test(t)){
- pick('生态环境',sun+hills+repeat(16,i=>group(i*68,308+rand()*55,.48+rand()*.95,tree)))
-  }else if(/Jackdaw|北海天然气|气田|海上油/.test(t)){
- pick('海上能源',sun+water+group(392,137,1,repeat(3,i=>path('M'+(i*95)+' 32v130',dark,17))+path('M-41 34H243V60H-41Z',gold)+box(-16,-3,87,38,paper)+path('M83 27L116 -121L148 27M85 24L134 -51H99L146 23M115 -91L232 -50V0',dark,9)+box(145,2,56,32,ink)))
- }else if(/石油|油价|油气|原油|油轮|天然气|OPEC|液化气|航运|港口|海峡|海运/.test(t)){
- pick('能源与海运',sun+water+group(167,120,1,path('M0 104H639L590 186H82Z',dark)+path('M42 155H608L590 186H82Z',gold)+box(75,12,103,91,paper)+box(61,15,134,20,ink)+box(95,-23,27,35,gold)+repeat(4,i=>box(201+i*95,53,89,50,i%2?sky:gold,8))+path('M206 50H564',paper,4)))
- }else if(/医疗|健康|医院|NHS|疫苗|疾病|卫生|药物|癌|流感|病毒|诊断/.test(t)){
- pick('医疗健康',town+box(303,76,354,300,paper,12)+box(446,110,68,168,'#bc4c49')+box(395,161,170,68,'#bc4c49')+box(425,300,110,76,ink)+path('M0 209H220L246 164L276 253L303 210H368M578 210H665L698 138L738 268L775 209H960',gold,6))
- }else if(/教育|学校|大学|考试|学生|学费|学位|招生|教师|学徒|高校|科研基金/.test(t)){
- pick('教育与研究',sun+town+group(480,215,1.12,path('M-262 65L0 106L262 65V100L0 149L-262 100Z',gold)+path('M-245 -12Q-80 -36 0 62Q72 -32 245 -12V66L0 114L-245 66Z',paper)+box(-125,-82,250,65,dark)+path('M-225 -95L0 -170L225 -95L0 -20Z',ink)+path('M0 -95L187 -81V-5',gold,6)+dot(187,-4,10,gold)))
- }else if(/航班|机场|航空交通|航线/.test(t)){
- pick('航空出行',sun+group(66,217,.82,cloud)+group(675,285,1.2,cloud)+group(486,185,1,path('M-238 -5L-287 -88L-251 -88L-175 -22H-73L-147 -150H-97L47 -22H194Q240 -22 266 6Q253 24 195 24H41L-98 134H-143L-78 24H-196Z',paper)+path('M-182 3H192',sky,5)+box(173,-13,36,10,ink),-9))
- }else if(/铁路|列车|交通|地铁|火车|出行|公交/.test(t)){
- pick('公共交通',sun+town+box(0,307,960,93,dark)+group(102,142,1,box(0,0,750,160,paper,47)+box(0,104,750,23,gold)+repeat(9,i=>box(33+i*79,24,61,54,ink,9))+repeat(4,i=>dot(81+i*193,157,24,dark)+dot(81+i*193,157,10,sky)))+path('M0 327H960M0 353H960',paper,4))
- }else if(/房价|房贷|租金|住房|住宅|楼市|房产|家庭|生活成本/.test(t)){
- pick('住房与家庭',sun+town+repeat(4,i=>group(28+i*238,195,1,box(0,0,192,168,i%2?paper:gold)+path('M-17 2L96 -96L209 2Z',dark)+box(58,71,47,97,ink)+box(125,46,43,55,sky))))
-  }else if(/签证|移民|入境|出境|免签|护照/.test(t)){
- pick('人员往来',sun+group(347,192,1.17,globe,18)+group(623,190,1,box(-108,-134,216,268,dark,16)+box(-93,-124,4,245,gold)+group(6,-20,.39,globe)+box(-47,72,109,6,gold),12))
- }else if(/央行|CPI|PMI|生产率|就业|失业|利率|加息|降息|美联储|银行|国债|货币|通胀|物价|预算|财政|税|贷款|工资|GDP|经济增长/.test(t)){
- pick('宏观经济',sun+town+group(458,195,1.1,bank)+group(706,348,1,stack)+group(790,348,.67,stack))
- }else if(/股市|股票|股价|股指|证券|估值|行情|金融市场|指数|上市|融资|财报|汇率|英伟达业绩|纳斯达克|道琼斯|标普500/.test(t)||(/市场|投资|美元|英镑/.test(t)&&!/AI|芯片|人工智能|科技|模型|智能体|Meta|Google|英伟达|算力/.test(t))){
- pick('金融市场',town+group(269,193,.84,globe,-15)+group(554,310,1.5,stack)+group(720,310,1,stack)+group(648,324,.83,stack)+path('M0 350H960',gold,3))
- }else if(/AI|芯片|人工智能|量子|模型|机器人|算力|数据中心|OpenAI|DeepSeek|科技|智能体|网络安全|网络攻击|Anthropic|Claude|英伟达|Google|微软|Meta|苹果|技术/.test(t)){
- pick('数字技术',repeat(90,()=>dot(rand()*960,rand()*400,rand()*2,mid))+group(480,200,1.08,chip,rand()*24-12))
- }else if(/英国|英格兰|伦敦|苏格兰|威尔士|移民|签证/.test(t)){
- pick('英国公共事务',sun+town+box(304,94,100,245,paper)+path('M293 94L354 8L415 94Z',ink)+dot(354,148,41,ink)+dot(354,148,34,gold)+path('M354 124V148L374 162',ink,5)+water)
- }else{
- pick('国际动态',sun+town+group(480,184,1.06,globe,-16)+repeat(4,i=>path('M'+(100+i*80)+' 288Q480 '+(-75+i*39)+' '+(851-i*53)+' 280',gold,3))+repeat(7,i=>dot(120+i*120,150+rand()*125,8,paper)))
- }
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="'+ink+'"/><stop offset="1" stop-color="'+sky+'"/></linearGradient></defs>'+box(0,0,960,400,'url(#s)')+graphic+'</svg>';
- return '<p class="photo-line"><img style="aspect-ratio:12/5;height:auto" alt="'+esc(t)+'" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'"></p><p class="photo-caption">'+esc(label)+' · 主题示意图</p>';
-}
-
 const chartRows={
 '12-10':[['2025 年|2026 年',[36.3,35.5]],['道琼斯|标普500|纳斯达克',[-0.01,0.01,0.16]]],
 '12-09':[['10月 CPI|11月 CPI|10月核心 CPI|11月核心 CPI|10月 PPI|11月 PPI',[.7,.6,.8,.8,5.7,5.3]],['道琼斯|标普500|纳斯达克',[.6,.5,.8]]],
@@ -301,14 +234,14 @@ continue}
 if(!line.trim()){flush();continue;}
 const caption=line.trim().replace(/^\*{1,2}|\*{1,2}$/g,'').trim();
 if(afterPhoto&&/^(?:图注|图|图片来源|图片|Image|Caption|Photo|Figure)\s*[:：]/i.test(caption)){
- flush();out.push('<p class="photo-caption">'+inline(graphic?graphic[1]:caption)+'</p>');graphic=null;afterPhoto=false;continue;
+ flush();out.push('<p class="photo-caption">'+(graphic?graphic[1]:inline(caption))+'</p>');graphic=null;afterPhoto=false;continue;
 }
 afterPhoto=/^!\[[^\]]*\]\(https?:\/\/.+\)$/.test(line.trim());
 if(afterPhoto){
  flush();
  const match=line.trim().match(/\]\((https?:\/\/.*)\)$/);
- const row=match&&archiveGraphics[active+'|'+match[1]];
- graphic=row?archiveGraphic(row,active==='2026-12-14'&&document.documentElement.lang==='en-GB'):null;
+ const row=match&&archivePhotos[active+'|'+match[1]];
+ graphic=row?creditedPicture(row):null;
  out.push('<p class="photo-line">'+(graphic?graphic[0]:inline(line.trim()))+'</p>');continue;
 }
 if(textOnly&&/^(配图|图注|图片|图源|图)\s*[:：]/.test(caption)&&caption.length<110&&!caption.includes('](')){
@@ -520,24 +453,14 @@ new MutationObserver(()=>{const el=$('researchStatus');if(english()&&fixed[el.te
  function alternate(img){
   if(!img.isConnected||img.dataset.fallback||img.naturalWidth)return;
   stop(img);
-  if(img.dataset.archivePhoto){
-   const p=img.parentElement;
-   if(p.nextElementSibling?.classList.contains('photo-caption'))p.nextElementSibling.remove();
-   p.outerHTML=archiveArt(img.alt,0,'');
-   return;
+  const line=img.closest('.photo-line');
+  if(!img.dataset.retry){
+    img.dataset.retry='1';
+    setTimeout(()=>{if(img.isConnected&&!img.naturalWidth){img.loading='eager';img.src=img.src;timers.set(img,setTimeout(()=>alternate(img),18000))}},1200);
+    return;
   }
-  const line=img.closest('.photo-line')||img.parentElement;
-  let h=line.previousElementSibling;
-  while(h&&!h.matches('h2,h3'))h=h.previousElementSibling;
-  const en=document.documentElement.lang==='en-GB';
-  const title=(h?.textContent||document.querySelector('.brand').textContent).replace(/^\d+[｜. ]+/,'');
-  const chunks=title.match(en?/.{1,43}(?:\s|$)|.{1,43}/gu:/.{1,22}/gu)||[];
-  const label=en?'Briefing illustration':'简报示意图';
-  const graph='<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="390" viewBox="0 0 1000 390"><rect width="1000" height="390" fill="#112f47"/><g stroke="#328687" opacity=".55" fill="none">'+Array.from({length:13},(_,i)=>'<circle cx="990" cy="10" r="'+(65+i*21)+'"/>').join('')+'</g><g font-family="Arial,Microsoft YaHei,sans-serif"><text x="54" y="76" font-size="29" fill="#8ce5d5">DAILY FOCUS  /  '+esc(active)+'</text>'+chunks.slice(0,4).map((s,i)=>'<text x="54" y="'+(157+i*56)+'" font-size="'+(en?33:39)+'" fill="white">'+esc(s.trim()+(i===3&&chunks.length>4?'…':''))+'</text>').join('')+'</g></svg>';
-  img.dataset.fallback='true';img.alt=label;
-  const caption=line.nextElementSibling;
-  if(caption?.classList.contains('photo-caption'))caption.hidden=true;
-  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(graph);
+  if(line?.nextElementSibling?.classList.contains('photo-caption'))line.nextElementSibling.hidden=true;
+  if(line)line.hidden=true;else img.hidden=true;
  }
  const watch=new IntersectionObserver(entries=>{for(const entry of entries){
    const img=entry.target;
