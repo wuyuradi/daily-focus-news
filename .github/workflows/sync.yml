@@ -1,8 +1,8 @@
 name: Refresh public news archive
 on:
   schedule:
-    - cron: '8,23,38,53 8-12 * * *'
-    - cron: '23 0-7,13-23 * * *'
+    - cron: '8,23,38,53 6-12 * * *'
+    - cron: '23 0-5,13-23 * * *'
   push:
     paths: ['.github/workflows/sync.yml', 'scripts/sync-archive.mjs']
   workflow_dispatch:
@@ -15,10 +15,28 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    env:
-      GH_TOKEN: ${{ github.token }}
+    timeout-minutes: 225
     steps:
+      - name: Wait for the London edition when the morning runner arrives early
+        if: github.event_name == 'schedule'
+        shell: bash
+        run: |
+          export TZ=Europe/London
+          start=$(date -d '07:00 today' +%s)
+          due=$(date -d '09:00 today' +%s)
+          cutoff=$(date -d '10:25 today' +%s)
+          now=$(date +%s)
+          if (( now < start || now >= cutoff )); then exit 0; fi
+          if (( now < due )); then sleep "$((due-now))"; fi
+          day=$(date +%F)
+          while (( $(date +%s) < cutoff )); do
+            if curl -fsS --max-time 25 "https://daily-focus-news.newswift4096.chatgpt.site/api/brief/$day" |
+              jq -e --arg d "$day" '.date == $d and .quality == "verified" and (.body | length > 100)' >/dev/null; then
+              echo "Source ready: $day"
+              break
+            fi
+            sleep 120
+          done
       - name: Read published repository
         run: git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/news"
       - name: Refresh and validate archive
@@ -30,6 +48,8 @@ jobs:
           done
           exit 1
       - name: Publish only changed archive
+        env:
+          GH_TOKEN: ${{ github.token }}
         working-directory: ${{ runner.temp }}/news
         shell: bash
         run: |
@@ -44,6 +64,7 @@ jobs:
           gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/briefs.json" --input "$RUNNER_TEMP/brief-payload.json" --silent
       - name: Refresh the hosted Pages site
         env:
+          GH_TOKEN: ${{ github.token }}
           MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' }}
         run: |
           cd "$RUNNER_TEMP/news"
