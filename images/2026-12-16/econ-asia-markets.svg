@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">亚洲股市盘中探八个月低位</title><desc id="desc">MSCI亚太一度跌2%; 随后收窄至约0.2%; 美元触及21个月高位附近</desc>
+<rect width="1200" height="675" fill="#ffffff"/><rect width="1200" height="24" fill="#be123c"/>
+<rect x="56" y="72" width="1088" height="520" rx="28" fill="#f8fafc" stroke="#cbd5e1" stroke-width="3"/>
+<text x="82" y="152" class="kicker">每日重点新闻简报 · 2026-12-16</text>
+<text x="82" y="225" class="title">亚洲股市盘中探八个月低位</text>
+<text x="84" y="264" class="subtitle">Asian markets under pressure</text>
+<circle cx="88" cy="292" r="7" fill="#be123c"/><text x="112" y="300" class="fact">MSCI亚太一度跌2%</text><circle cx="88" cy="364" r="7" fill="#be123c"/><text x="112" y="372" class="fact">随后收窄至约0.2%</text><circle cx="88" cy="436" r="7" fill="#be123c"/><text x="112" y="444" class="fact">美元触及21个月高位附近</text>
+<line x1="82" x2="1118" y1="535" y2="535" stroke="#cbd5e1" stroke-width="2"/>
+<text x="82" y="575" class="source">资料：Reuters · 2026-12-16 · 本站自绘信息图</text>
+<text x="82" y="626" class="note">事实卡仅概括已核验资料；完整限定与来源见正文</text>
+<style>
+.kicker{font:700 22px system-ui,sans-serif;fill:#be123c;letter-spacing:1px} .title{font:700 42px system-ui,sans-serif;fill:#0f172a}
+.subtitle{font:500 23px system-ui,sans-serif;fill:#475569} .fact{font:600 27px system-ui,sans-serif;fill:#1e293b}
+.source{font:600 20px system-ui,sans-serif;fill:#334155} .note{font:500 18px system-ui,sans-serif;fill:#64748b}
+</style></svg>
