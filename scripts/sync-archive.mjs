@@ -25,3 +25,5 @@ records.sort((a,b)=>b.date.localeCompare(a.date));
 if(JSON.stringify(records)===JSON.stringify(previous.records)){console.log('Archive already current: '+records[0].date);process.exit(0);}
 await writeFile('briefs.json',JSON.stringify({exportedAt:new Date().toISOString(),records}));
 console.log(`Updated archive: ${records.length} issues; latest ${records[0].date}`);
+
+// Manual sync trigger: 2026-12-16 image validation repair
