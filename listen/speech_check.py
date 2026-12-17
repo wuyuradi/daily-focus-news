@@ -6,6 +6,7 @@ from lingua import LanguageDetectorBuilder,Language
 from urllib.request import urlopen
 D=LanguageDetectorBuilder.from_languages(Language.ENGLISH,Language.FRENCH,Language.SPANISH,Language.GERMAN,Language.PORTUGUESE,Language.ITALIAN,Language.DUTCH).build()
 def language(t):
+ if re.search(r'\b(?:bonjour|bonsoir|au revoir|merci beaucoup|buenos d[ií]as|buenas (?:tardes|noches)|muchas gracias|guten (?:morgen|tag|abend)|vielen dank|buongiorno|grazie mille|bom dia|goedemorgen)\b',t,re.I):return 'foreign phrase'
  if re.search(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u052f\u0600-\u06ff\u0900-\u097f]',t):return 'script'
  if len(re.findall('[a-zA-Z]+',t))>=7:
   # A long personal name in English prose is not a switch of language.
@@ -24,7 +25,7 @@ def pitch(y):
 def decode(data):
  return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i','pipe:0','-ar','16000','-ac','1','-f','f32le','pipe:1'],input=data,stdout=subprocess.PIPE,check=True).stdout,dtype='<f4')
 line='Please take the last train to the station after lunch today.'
-for fixture in ['\u4eca\u5929\u7684\u65b0\u95fb','Nous allons prendre le train pour rentrer chez nous ce soir.', 'Esta tarde vamos a visitar a nuestros amigos en la ciudad.', 'The color of my favorite coat is red.']:
+for fixture in ['Bonjour tout le monde','Buenos dias','Guten Morgen','\u4eca\u5929\u7684\u65b0\u95fb','Nous allons prendre le train pour rentrer chez nous ce soir.', 'Esta tarde vamos a visitar a nuestros amigos en la ciudad.', 'The color of my favorite coat is red.']:
  assert language(fixture) and not language(line)
  print('TEXT rejected',language(fixture),'replacement passed')
 assert not voice('en-us','af_heart') and not voice('en-gb','am_adam') and not voice('en-us','bf_emma') and voice('en-gb','bf_emma')
