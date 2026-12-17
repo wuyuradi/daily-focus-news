@@ -284,11 +284,25 @@ function describe(){
  painted=-1;progress(pos);side(true);actions()
 }
 const cache=new Map();
+async function loadRecording(n){
+ const path='audio/'+(n<16?'v':'')+shows[n][0]+'.txt';
+ const urls=[path,'https://raw.githubusercontent.com/wuyuradi/daily-focus-news/main/listen/'+path,path+'?retry='+Date.now()];
+ let error;
+ for(const [i,url] of urls.entries()){
+  if(i)await new Promise(done=>setTimeout(done,450*i));
+  try{
+   const response=await fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)});
+   if(!response.ok)throw Error(path+' HTTP '+response.status);
+   const raw=atob((await response.text()).trim());
+   if(Math.abs(raw.length/6000-shows[n][6])>1)throw Error(path+' incomplete recording');
+   return URL.createObjectURL(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:'audio/mpeg'}))
+  }catch(e){error=e}
+ }
+ throw error;
+}
 function track(n){
  if(n>=32)return Promise.resolve(null);
- if(!cache.has(n))cache.set(n,fetch('audio/'+(n<16?'v':'')+shows[n][0]+'.txt',{signal:AbortSignal.timeout(30000)}).then(async r=>{
- if(!r.ok)throw Error('Audio');let raw=atob((await r.text()).trim());return URL.createObjectURL(new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))],{type:'audio/mpeg'}))
- }).catch(e=>{cache.delete(n);throw e}));
+ if(!cache.has(n))cache.set(n,loadRecording(n).catch(e=>{cache.delete(n);throw e}));
  return cache.get(n)
 }
 function neighbour(step){
