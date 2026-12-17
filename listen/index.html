@@ -281,9 +281,22 @@ function gap(){
  status('Next · '+shows[next][4]);track(next).catch(()=>{});
  delay=setTimeout(()=>{if(want)tune(next,true)},waitGap*1000);
 }
+let failedTracks=new Set(), retrying=false;
 function failure(){
- if(!want)return;if(idx>=32&&queue.some(i=>i<32)){const skip=queue.filter(i=>i<32);queue=skip;status('Speech unavailable · Playing recordings');delay=setTimeout(()=>tune(skip[0],true),2400);return}stop();status('Speech unavailable · Press play to retry')
+ if(!want||waiting)return;
+ ready=false;waiting=true;
+ const id=ticket;
+ if(!retrying){
+  status('Retrying audio…');
+  delay=setTimeout(()=>{if(want&&id===ticket)tune(idx,true,true)},1100);return
+ }
+ failedTracks.add(idx);
+ const next=Array.from({length:queue.length},(_,i)=>queue[(queue.indexOf(idx)+1+i)%queue.length]).find(i=>!failedTracks.has(i));
+ if(next===undefined){stop();failedTracks.clear();status('Audio unavailable · Press play to retry');return}
+ status('Audio unavailable · Next: '+shows[next][4]);
+ delay=setTimeout(()=>{if(want&&id===ticket)tune(next,true)},2400)
 }
+audio.addEventListener('playing',()=>{failedTracks.clear();retrying=false});
 function start(){
  if(waiting){tune(neighbour(1),true);return}
  want=true;actions();if(!ready){status('Loading…');return}
@@ -295,12 +308,13 @@ function seek(t,run=want){
  if(ready){audio.currentTime=pos}
  if(run)start()
 }
-async function tune(n,run){
+async function tune(n,run,retry=false){
+ retrying=retry;
  const id=++ticket;hush();ready=false;want=run;idx=n;loopLine=false;pos=0;status();describe();
  
  try{if(run)status('Loading…');let url=await track(n);if(ticket!==id)return;
- audio.src=url;audio.load();audio.playbackRate=speed();if(pos)audio.currentTime=pos;ready=true;status();if(want)start()
- }catch{if(id===ticket){want=false;actions();status('Audio unavailable · Try again')}}
+ audio.src=retry&&n>=32?url+"?retry="+Date.now():url;audio.load();audio.playbackRate=speed();if(pos)audio.currentTime=pos;ready=true;status();if(want)start()
+ }catch{if(id===ticket){if(want)failure();else status('Audio unavailable · Try again')}}
 }
 audio.ontimeupdate=()=>{
  if(!ready||waiting||audio.seeking)return;
