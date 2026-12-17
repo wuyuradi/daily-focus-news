@@ -8,7 +8,9 @@ D=LanguageDetectorBuilder.from_languages(Language.ENGLISH,Language.FRENCH,Langua
 def language(t):
  if re.search(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u052f\u0600-\u06ff\u0900-\u097f]',t):return 'script'
  if len(re.findall('[a-zA-Z]+',t))>=7:
-  score=D.compute_language_confidence_values(t)[0]
+  # A long personal name in English prose is not a switch of language.
+  prose=re.sub(r"\b(?:[A-Z][a-z]+ (?:von |van |de )?){2,}[A-Z][a-z]+(?:-[A-Z][a-z]+)*\b","Smith",t)
+  score=D.compute_language_confidence_values(prose if len(prose.split())>=7 else t)[0]
   if score.language!=Language.ENGLISH and score.value>.65:return score.language.name
  if re.search(r'\b(color|favorite|sidewalk|traveling|neighborhood|airplane|apologize|gasoline)\b',t,re.I):return 'usage review'
 def voice(code,style):
