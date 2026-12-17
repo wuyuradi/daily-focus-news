@@ -11,6 +11,7 @@ with sync_playwright() as p:
  opts=dict(channel='chrome',headless=False,args=['--enable-speech-dispatcher','--disable-dev-shm-usage']) if sys.platform=='linux' else dict(channel='msedge')
  b=p.chromium.launch(**opts)
  t=b.new_page();t.set_default_timeout(35000)
+ t.on('response',lambda r:print('AUDIO HTTP',r.status,r.url.split('/')[-1]) if '/listen/audio/' in r.url and r.status!=200 else None)
  t.on('pageerror',lambda e:print('JS error',e))
  t.goto(base+'listen/?audit='+str(int(time.time())),wait_until='domcontentloaded')
  t.wait_for_function('typeof loadedIssue!=="undefined" && loadedIssue && ready')
@@ -51,7 +52,10 @@ with sync_playwright() as p:
  print('SAME-DAY REFRESH OK')
  # Compare the whole queue against the original body outside the player parser.
  assert len([r for e in news[1:] for r in e[7] if r[1].startswith(('Date:', 'Published:'))])==len(re.findall(r'(?m)^\*\*(?:Date|Published):',en))
- print('LIBRARY',t.evaluate("""async()=>{let q=base.map((_,i)=>i),ok=[];await Promise.all(Array.from({length:5},async()=>{while(q.length){let i=q.shift(),a=new Audio(await track(i));await new Promise((r,j)=>{a.onloadedmetadata=r;a.onerror=j;if(a.readyState)r()});if(Math.abs(a.duration-base[i][6])<.3)ok.push(i)}}));if(ok.length!==base.length)throw Error('Bad recording length');return ok.length}"""))
+ assert t.evaluate("typeof loadRecording==='function'"),'Pending Pages deployment'
+ t.route('**/listen/audio/v08.txt',lambda route:route.fulfill(status=503,body='test unavailable'))
+ print('LIBRARY',t.evaluate("""async()=>{let q=base.map((_,i)=>i),ok=[];await Promise.all(Array.from({length:3},async()=>{while(q.length){let i=q.shift(),a=new Audio(await track(i));await new Promise((r,j)=>{a.onloadedmetadata=r;a.onerror=j;if(a.readyState)r()});if(Math.abs(a.duration-base[i][6])<.3)ok.push(i)}}));if(ok.length!==base.length)throw Error('Bad recording length');return ok.length}"""))
+ t.unroute('**/listen/audio/v08.txt')
  print('EN voices',t.evaluate("speechSynthesis.getVoices().filter(x=>x.lang.startsWith('en')).length"))
  t.evaluate("""()=>{window.eventsLog=[];const log=(e,s)=>eventsLog.push([e,performance.now(),s]);audio.addEventListener('ended',()=>log('audio-end',idx));audio.addEventListener('playing',()=>log('playing',idx));const ss=speechSynthesis,orig=ss.speak.bind(ss);ss.speak=u=>{for(let k of ['start','end','error'])u.addEventListener(k,e=>log(k,k==='error'?e.error:u.text.slice(0,36)));orig(u)}}""")
  try:
@@ -60,6 +64,7 @@ with sync_playwright() as p:
   t.wait_for_function("idx===daily[1]&&line>0&&want&&eventsLog.some(x=>x[0]==='end')")
   t.wait_for_function("utterance && utterance.text===shows[idx][7][line][1] && painted===line")
   print('MP3 -> spoken news, captions OK')
+  t.wait_for_function("utterance && eventsLog.filter(e=>e[0]==='end').length>=2")
   t.evaluate('jump(shows[idx][7].length-1)')
   t.wait_for_function('idx===daily[2]&&ready&&!audio.paused&&audio.currentTime>.2')
   print('News -> MP3 OK')
