@@ -41,7 +41,17 @@ with sync_playwright() as p:
    if i<0:missing.append(val[:52])
    else:cursor=i+len(val)
  print('NEWS',len(signals),'signals',len(stories),'stories. Unmatched lines',len(missing),missing[:2])
- print('ROTATION',t.evaluate("""async()=>{let books=await bookShelf;let sets=[0,1,2].map(i=>{let a=makeDay(base,books,new Date(Date.parse(boardDate)+i*86400000).toISOString().slice(0,10),null);return a.daily.filter(j=>j<32)});return [sets.map(x=>x.length),new Set(sets.flat()).size]}"""))
+ rotation=t.evaluate("""async()=>{let books=await bookShelf;let sets=[0,1,2].map(i=>{let a=makeDay(base,books,new Date(Date.parse(boardDate)+i*86400000).toISOString().slice(0,10),null);return a.daily.filter(j=>j<32)});return [sets.map(x=>x.length),new Set(sets.flat()).size]}""")
+ print('ROTATION',rotation)
+ assert sum(rotation[0])==rotation[1] and min(rotation[0])>0
+ # Only change the in-memory test copy to verify a correction on the same day.
+ t.evaluate("issueBody='old revision'; shows[daily[1]][7][1][1]='stale test text'")
+ t.evaluate('schedule()')
+ assert norm(t.evaluate("shows[daily[1]][7][1][1]"))==norm(signals[0])
+ print('SAME-DAY REFRESH OK')
+ # Compare the whole queue against the original body outside the player parser.
+ assert len([r for e in news[1:] for r in e[7] if r[1].startswith(('Date:', 'Published:'))])==len(re.findall(r'(?m)^\*\*(?:Date|Published):',en))
+ print('LIBRARY',t.evaluate("""async()=>{let q=base.map((_,i)=>i),ok=[];await Promise.all(Array.from({length:5},async()=>{while(q.length){let i=q.shift(),a=new Audio(await track(i));await new Promise((r,j)=>{a.onloadedmetadata=r;a.onerror=j;if(a.readyState)r()});if(Math.abs(a.duration-base[i][6])<.3)ok.push(i)}}));if(ok.length!==base.length)throw Error('Bad recording length');return ok.length}"""))
  print('EN voices',t.evaluate("speechSynthesis.getVoices().filter(x=>x.lang.startsWith('en')).length"))
  t.evaluate("""()=>{window.eventsLog=[];const log=(e,s)=>eventsLog.push([e,performance.now(),s]);audio.addEventListener('ended',()=>log('audio-end',idx));audio.addEventListener('playing',()=>log('playing',idx));const ss=speechSynthesis,orig=ss.speak.bind(ss);ss.speak=u=>{for(let k of ['start','end','error'])u.addEventListener(k,e=>log(k,k==='error'?e.error:u.text.slice(0,36)));orig(u)}}""")
  try:
