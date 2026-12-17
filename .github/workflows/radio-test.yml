@@ -1,0 +1,27 @@
+name: Radio delivery test
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/radio-test.yml', 'listen/audit.py']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check live playback on a virtual audio output
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qy speech-dispatcher speech-dispatcher-espeak-ng pulseaudio espeak-ng xvfb
+          python -m venv "$RUNNER_TEMP/test"
+          source "$RUNNER_TEMP/test/bin/activate"
+          pip install -q playwright
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=radio
+          pactl set-default-sink radio
+          speech-dispatcher -d || true
+          xvfb-run -a python -u listen/audit.py
