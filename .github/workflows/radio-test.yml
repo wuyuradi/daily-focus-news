@@ -2,10 +2,26 @@ name: Radio delivery test
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/radio-test.yml', 'listen/audit.py']
+    paths: ['.github/workflows/radio-test.yml', 'listen/audit.py', 'listen/speech_check.py']
 permissions:
   contents: read
 jobs:
+  speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test British speech and scan the current recordings
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qy ffmpeg espeak-ng
+          python -m venv "$RUNNER_TEMP/speech"
+          source "$RUNNER_TEMP/speech/bin/activate"
+          pip install -q praat-parselmouth lingua-language-detector numpy
+          node listen/schedule.cjs
+          python -u listen/speech_check.py
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 10
