@@ -122,8 +122,9 @@ function timed(rows){
 function storyGroups(s){
  return s.replace(/\r/g,'').split(/^##\s+/m).map(section=>section.split(/^###\s+/m).slice(1).map(part=>{
   const [title,...rest]=part.split('\n');
-  let body=rest.filter(t=>!/^(\s*$|\s*!|[\[|#>]|[-+]\s|\*[^*]|(?:\*\*)?(?:Date|Published|Status|Related experts|Sources?|Image|Photo|Experts?|发布日期|来源|图注|专家)[：: ])/i.test(t)).map(clean).filter(t=>t.length>20&&!/^(?:https|www\.|DOI:|ORCID)/.test(t)).join(' ');
-  return [clean(title),body]
+  const stamp=rest.find(t=>/^(?:\*\*)?(?:Date|Published|Status|发布日期|发布时间)[：: ]/i.test(t.trim()));
+  let body=rest.filter(t=>t!==stamp).filter(t=>!/^(\s*$|\s*!|[\[|#>]|[-+]\s|\*[^*]|(?:\*\*)?(?:Related experts|Sources?|Image|Photo|Experts?|来源|图注|专家)[：: ])/i.test(t)).map(clean).filter(t=>t.length>20&&!/^(?:https|www\.|DOI:|ORCID)/.test(t)).join(' ');
+  return [clean(title),body,clean(stamp||"")]
  })).filter(group=>group.length>=3).slice(0,5)
 }
 function newsShows(issue){
@@ -137,10 +138,10 @@ function newsShows(issue){
  let names=['Technology','Science and energy','Life in Britain','World affairs','Economy and finance'],topics=['人工智能与科技','科研、生态与能源','英国生活','国际新闻','经济与金融'];
  storyGroups(en).forEach((group,i)=>{
   let rows=[[10,'You’re listening to '+names[i]+', from the briefing for '+label+'. I’m Nina.','妮娜单人播报 · '+date+' · '+topics[i]]];
-  for(let [j,[title,body]] of group.entries()){
+  for(let [j,[title,body,stamp]] of group.entries()){
    if(!body||!title)continue;
    let pair=cn[i]?.[j]||[];
-   rows.push([10,title,pair[0]||'']);
+   rows.push([10,title,pair[0]||'']);if(stamp)rows.push([10,stamp,pair[2]||'']);
    let sentences=chunks(body);
    const z=(pair[1]||'').match(/[^。！？；]+[。！？；]?/g)||[];
    for(let [k,line] of sentences.entries())rows.push([10,line,z.slice(Math.round(z.length*k/sentences.length),Math.round(z.length*(k+1)/sentences.length)).join('')])
@@ -304,7 +305,7 @@ function stop(){want=false;hush();status();actions()}
 function gap(){
  if(!want||waiting)return;
  if((loopLine||loopShow)&&!pendingDay){seek(loopLine?shows[idx][7][line][3]:0,true);return}
- waiting=true;clearInterval(spokenFrame);let next=neighbour(1);if(pendingDay){let fn=pendingDay;pendingDay=null;fn();queue=daily;next=daily[0]}
+ waiting=true;clearInterval(spokenFrame);let next=neighbour(1);if(pendingDay){let previous=shows[idx][0],fn=pendingDay;pendingDay=null;fn();queue=daily;let at=daily.findIndex(n=>shows[n][0]===previous);next=daily[(at+1)%daily.length]}
  status('下一集 · '+shows[next][4]);track(next).catch(()=>{});
  delay=setTimeout(()=>{if(want)tune(next,true)},waitGap*1000);
 }
@@ -384,20 +385,24 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('close').click()});
 window.addEventListener('resize',()=>{side(true);display(line)});
 synth?.getVoices();
-const bookShelf=fetch('library.json',{signal:AbortSignal.timeout(18000)}).then(r=>r.json()).catch(()=>null);
-let refreshing=false,pendingDay=null;
+let bookShelf=fetch('library.json',{signal:AbortSignal.timeout(18000)}).then(r=>r.json()).catch(()=>null);
+let refreshing=false,pendingDay=null,issueBody='',libraryReady=false;
 async function schedule(){
- if(refreshing||today()===loadedIssue&&boardDate===today())return;
+ if(refreshing)return;
  refreshing=true;
  try{
  const date=today();
  const get=async url=>{try{const r=await fetch(url,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(8500)});if(r.ok)return await r.json()}catch{}};
- const [book,archive,direct]=await Promise.all([bookShelf,get('../briefs.json'),get('https://daily-focus-news.newswift4096.chatgpt.site/api/brief/'+date)]);
+ const book=await bookShelf;
+ if(!book)bookShelf=get('library.json');
+ const direct=await get('https://daily-focus-news.newswift4096.chatgpt.site/api/brief/'+date);
+ const archive=direct?.date===date&&direct?.quality==='verified'&&!direct.partial&&direct.body?.includes('<!-- EN-GB -->')?null:await get('../briefs.json');
  const issue=[direct,...(archive?.records||[]).slice(0,3)].find(x=>x&&x.date<=date&&x.quality==='verified'&&x.body?.includes('<!-- EN-GB -->')&&!x.partial);
- if(boardDate===date&&loadedIssue===(issue?.date||''))return;
+ if(boardDate===date&&loadedIssue&&(!issue||issue.date<loadedIssue))return;
+ if(boardDate===date&&issueBody===(issue?.body||'')&&libraryReady===!!book){pendingDay=null;return}
  const day=makeDay(base,book?book.map(a=>a.slice()):null,date,issue);
  const apply=()=>{const first=!boardDate;let wasDaily=queue===daily||queue.length===daily.length&&queue.every((k,i)=>k===daily[i]);
- boardDate=date;loadedIssue=issue?.date||'';shows=day.shows;daily=day.daily;
+ issueBody=issue?.body||'';libraryReady=!!book;boardDate=date;loadedIssue=issue?.date||'';shows=day.shows;daily=day.daily;
  if(wasDaily||!queue.length)queue=daily;else queue=queue.filter(i=>i<32);if(!queue.length)queue=daily;
  if((idx>=32||first&&!want&&!pos)&&!want)tune(daily[0],false);else side(true)};
  if(want&&(idx>=32||waiting))pendingDay=apply;else{pendingDay=null;apply()}
