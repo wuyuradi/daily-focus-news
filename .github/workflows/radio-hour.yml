@@ -1,0 +1,88 @@
+name: UK radio real-time hour
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/radio-hour.yml']
+permissions:
+  contents: read
+jobs:
+  listen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - name: Play the public station once at normal speed through the first loop
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qy pulseaudio xvfb
+          python -m venv "$RUNNER_TEMP/live"
+          source "$RUNNER_TEMP/live/bin/activate"
+          pip install -q playwright
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=radio
+          pactl set-default-sink radio
+          cat > "$RUNNER_TEMP/hour.py" <<'PY'
+          """Read-only checks against the deployed UK radio, with real media end events."""
+          from datetime import datetime,timedelta
+          from zoneinfo import ZoneInfo
+          from playwright.sync_api import sync_playwright
+          import re,time,os,sys,json
+          today=datetime.now(ZoneInfo('Europe/London')).date()
+          base='https://wuyuradi.github.io/daily-focus-news/'
+          date=today.isoformat()
+          def norm(x):return ' '.join(x.replace('**','').split())
+          with sync_playwright() as p:
+           opts=dict(channel='chrome',headless=False,args=['--enable-speech-dispatcher','--disable-dev-shm-usage']) if sys.platform=='linux' else dict(channel='msedge')
+           b=p.chromium.launch(**opts)
+           t=b.new_page();t.set_default_timeout(90000)
+           t.on('response',lambda r:print('AUDIO HTTP',r.status,r.url.split('/')[-1]) if '/listen/audio/' in r.url and r.status!=200 else None)
+           t.on('pageerror',lambda e:print('JS error',e))
+           t.goto(base+'listen/?audit='+str(int(time.time())),wait_until='domcontentloaded')
+           for retry in range(10):
+            if t.evaluate("document.documentElement.lang==='en-GB' && typeof recordingKey!=='undefined'"):break
+            t.wait_for_timeout(7000)
+            t.goto(base+'listen/?audit='+str(int(time.time())),wait_until='domcontentloaded')
+           assert t.evaluate("document.documentElement.lang==='en-GB' && typeof recordingKey!=='undefined'")
+           t.wait_for_function('typeof loadedIssue!=="undefined" && loadedIssue && ready')
+           data=t.evaluate('({boardDate,loadedIssue,daily,shows,seconds:duration()})')
+           assert date==data['boardDate']==data['loadedIssue'],(date,data['boardDate'],data['loadedIssue'])
+           order=data['daily']
+           assert order and len(set(order))==len(order) and data['seconds']>=3240
+           print('Programme',date,len(order),data['seconds'],flush=True)
+           errors=[]
+           t.on('pageerror',lambda e:errors.append(str(e)))
+           t.evaluate("""()=>{window.trace=[];
+           for(const event of ['playing','ended','seeking','ratechange','error','waiting','pause']){
+           audio.addEventListener(event,()=>trace.push([event,idx,performance.now()/1000,audio.currentTime,audio.duration,audio.playbackRate]))}
+           }""")
+           t.click('#play')
+           t.wait_for_function("trace.some(x=>x[0]==='playing')")
+           start=time.monotonic()
+           last=-1
+           while True:
+            t.wait_for_timeout(3000)
+            events,now,i,pos,rate,muted=t.evaluate('[trace,performance.now()/1000,idx,audio.currentTime,audio.playbackRate,audio.muted||audio.volume===0]')
+            assert rate==1 and not muted and not errors,(rate,muted,errors)
+            ended=[e for e in events if e[0]=='ended']
+            assert not [e for e in events if e[0] in ('seeking','error') or e[5]!=1],events[-5:]
+            assert [x[1] for x in ended]==[order[j%len(order)] for j in range(len(ended))],ended
+            assert all(abs(x[3]-x[4])<.25 for x in ended)
+            starts=[]
+            for e in events:
+             if e[0]=='playing' and (not starts or e[1]!=starts[-1][1]):
+              assert e[1]==order[len(starts)%len(order)] and e[3]<1,e
+              if starts:
+               gap=e[2]-ended[len(starts)-1][2]
+               assert 3.8<=gap<=12,gap
+              starts.append(e)
+            elapsed=now-starts[0][2]
+            if len(ended)!=last:
+             print('Elapsed',round(elapsed,2),'ended',len(ended),'current',i,'position',round(pos,2),flush=True)
+             last=len(ended)
+            assert elapsed-sum(e[4]+4 for e in ended)-pos<65,'excessive interruption'
+            if elapsed>=3600 and time.monotonic()-start>=3600 and len(starts)>len(order) and pos>=2 and i==starts[-1][1]:
+             print('PASS wall seconds',elapsed,'completed',len(ended),'loop',starts[len(order)],'media seconds',sum(e[4] for e in ended)+pos,'rate',rate,flush=True)
+             break
+            assert elapsed<4300
+           b.close()
+          PY
+          xvfb-run -a python -u "$RUNNER_TEMP/hour.py"
