@@ -115,7 +115,8 @@ jobs:
               name='uk-'+d['date']+'-'+out['digest'][:12]+'-'+k+'.mp3'
               file.rename(P('rendered')/name)
               out['episodes'][k]=[name,marks,dur,hashlib.sha256(json.dumps(c['lines'],ensure_ascii=False,separators=(',',':')).encode()).hexdigest()]
-          tag='uk-listening-audio'
+          tag='uk-listening-audio-'+d['date'][:7]
+          out['tag']=tag
           if subprocess.run(['gh','release','view',tag],stdout=subprocess.DEVNULL).returncode:
               gh('release','create',tag,'--title','UK Listening Radio · daily recordings','--prerelease','--notes','Spoken English. Daily listening files for the radio player.')
           gh('release','upload',tag,*map(str,P('rendered').glob('*.mp3')),'--clobber')
