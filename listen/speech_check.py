@@ -9,7 +9,7 @@ def language(t):
  if re.search(r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u052f\u0600-\u06ff\u0900-\u097f]',t):return 'script'
  if len(re.findall('[a-zA-Z]+',t))>=7:
   score=D.compute_language_confidence_values(t)[0]
-  if score.language!=Language.ENGLISH and score.value>.98:return score.language.name
+  if score.language!=Language.ENGLISH and score.value>.65:return score.language.name
  if re.search(r'\b(color|favorite|sidewalk|traveling|neighborhood|airplane|apologize|gasoline)\b',t,re.I):return 'usage review'
 def voice(code,style):
  return code=='en-gb' and style in {'bf_emma','bf_alice','bf_lily','bf_isabella','bm_fable','bm_george','bm_daniel','bm_lewis'}
