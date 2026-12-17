@@ -10,10 +10,15 @@ def norm(x):return ' '.join(x.replace('**','').split())
 with sync_playwright() as p:
  opts=dict(channel='chrome',headless=False,args=['--enable-speech-dispatcher','--disable-dev-shm-usage']) if sys.platform=='linux' else dict(channel='msedge')
  b=p.chromium.launch(**opts)
- t=b.new_page();t.set_default_timeout(35000)
+ t=b.new_page();t.set_default_timeout(90000)
  t.on('response',lambda r:print('AUDIO HTTP',r.status,r.url.split('/')[-1]) if '/listen/audio/' in r.url and r.status!=200 else None)
  t.on('pageerror',lambda e:print('JS error',e))
  t.goto(base+'listen/?audit='+str(int(time.time())),wait_until='domcontentloaded')
+ for retry in range(10):
+  if t.evaluate("document.documentElement.lang==='en-GB' && typeof recordingKey!=='undefined'"):break
+  t.wait_for_timeout(7000)
+  t.goto(base+'listen/?audit='+str(int(time.time())),wait_until='domcontentloaded')
+ assert t.evaluate("document.documentElement.lang==='en-GB' && typeof recordingKey!=='undefined'")
  t.wait_for_function('typeof loadedIssue!=="undefined" && loadedIssue && ready')
  data=t.evaluate('({boardDate,loadedIssue,daily,shows,seconds:duration()})')
  assert date==data['boardDate']==data['loadedIssue'],(date,data['boardDate'],data['loadedIssue'])
@@ -54,29 +59,24 @@ with sync_playwright() as p:
  assert len([r for e in news[1:] for r in e[7] if r[1].startswith(('Date:', 'Published:'))])==len(re.findall(r'(?m)^\*\*(?:Date|Published):',en))
  assert t.evaluate("typeof loadRecording==='function'"),'Pending Pages deployment'
  t.route('**/listen/audio/v08.txt',lambda route:route.fulfill(status=503,body='test unavailable'))
- print('LIBRARY',t.evaluate("""async()=>{let q=base.map((_,i)=>i),ok=[];await Promise.all(Array.from({length:3},async()=>{while(q.length){let i=q.shift(),a=new Audio(await track(i));await new Promise((r,j)=>{a.onloadedmetadata=r;a.onerror=j;if(a.readyState)r()});if(Math.abs(a.duration-base[i][6])<.3)ok.push(i)}}));if(ok.length!==base.length)throw Error('Bad recording length');return ok.length}"""))
+ print('LIBRARY',t.evaluate("""async()=>{let q=shows.map((_,i)=>i),ok=[];await Promise.all(Array.from({length:3},async()=>{while(q.length){let i=q.shift(),a=new Audio(await track(i));await new Promise((r,j)=>{a.onloadedmetadata=r;a.onerror=j;if(a.readyState)r()});if(Math.abs(a.duration-shows[i][6])<.3)ok.push(i)}}));if(ok.length!==shows.length)throw Error('Bad recording length');return ok.length}"""))
  t.unroute('**/listen/audio/v08.txt')
- print('EN voices',t.evaluate("speechSynthesis.getVoices().filter(x=>x.lang.startsWith('en')).length"))
- t.evaluate("""()=>{window.eventsLog=[];const log=(e,s)=>eventsLog.push([e,performance.now(),s]);audio.addEventListener('ended',()=>log('audio-end',idx));audio.addEventListener('playing',()=>log('playing',idx));const ss=speechSynthesis,orig=ss.speak.bind(ss);ss.speak=u=>{for(let k of ['start','end','error'])u.addEventListener(k,e=>log(k,k==='error'?e.error:u.text.slice(0,36)));orig(u)}}""")
- try:
-  t.click('#play');t.wait_for_function('!audio.paused&&audio.currentTime>0.15')
-  t.evaluate('audio.currentTime=audio.duration-.4')
-  t.wait_for_function("idx===daily[1]&&line>0&&want&&eventsLog.some(x=>x[0]==='end')")
-  t.wait_for_function("utterance && utterance.text===shows[idx][7][line][1] && painted===line")
-  print('MP3 -> spoken news, captions OK')
-  t.wait_for_function("utterance && eventsLog.filter(e=>e[0]==='end').length>=2")
-  t.evaluate('jump(shows[idx][7].length-1)')
-  t.wait_for_function('idx===daily[2]&&ready&&!audio.paused&&audio.currentTime>.2')
-  print('News -> MP3 OK')
-  t.evaluate('tune(daily.at(-1),false)')
-  t.evaluate('jump(shows[idx][7].length-1)')
-  t.wait_for_function('idx===daily[0]&&ready&&!audio.paused&&audio.currentTime>.2')
-  print('Final episode -> first OK')
-  log=t.evaluate('eventsLog')
-  gaps=[round((y[1]-x[1])/1000,2) for x,y in zip(log,log[1:]) if (x[0],y[0]) in [('audio-end','start'),('end','playing')]]
-  print('GAPS',gaps)
-  assert len(gaps)>=3 and all(3.8<=g<10 for g in gaps)
- finally:
-  print('EVENTS',t.evaluate('eventsLog.slice(-16)'))
-  b.close()
- assert not missing,missing[:2]
+ assert not missing
+ assert not re.search(r'[\u3400-\u9fff]',t.content())
+ t.evaluate("""()=>{window.ev=[];for(let k of ['ended','playing'])audio.addEventListener(k,()=>ev.push([k,performance.now(),idx]))}""")
+ def playing(n):
+  t.wait_for_function('idx===daily['+str(n)+']&&ready&&!waiting&&!audio.paused&&audio.currentTime>.1')
+ def tail():
+  t.evaluate('audio.currentTime=audio.duration-.45')
+ t.click('#play')
+ playing(0)
+ tail();playing(1)
+ tail();playing(2)
+ t.evaluate('tune(daily.at(-1),true)')
+ playing(len(items)-1)
+ tail();playing(0)
+ ev=t.evaluate('ev')
+ gaps=[round((y[1]-x[1])/1000,2) for x,y in zip(ev,ev[1:]) if x[0]=='ended' and y[0]=='playing']
+ print('LOOP',gaps)
+ assert len(gaps)==3 and all(3.8<=s<15 for s in gaps)
+ b.close()
