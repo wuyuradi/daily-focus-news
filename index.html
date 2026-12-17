@@ -278,8 +278,25 @@ if(textOnly&&/^(配图|图注|图片|图源|图)\s*[:：]/.test(caption)&&captio
 }
 if(line.startsWith('|')){if(para.length||list)flush();table.push(line);continue;}const head=line.match(/^(#{1,6})\s+(.+)$/);if(head){flush();let text=head[2];if(section===0&&(/20\d{2}年\d+月\d+日|英国时间/.test(text)))continue;const major=(numberedArchive&&head[1]==='##'&&/^0[1-5]｜/.test(text))||/^[一二三四五六七八九十]+[、.．]/.test(text)||(head[1]==='##'&&/^[1-5]\. /.test(text));let level=major?2:3;let id=major?'section-'+(++section):'';out.push('<h'+level+(id?' id="'+id+'"':'')+'>'+inline(text)+'</h'+level+'>');continue;}if(/^---+$/.test(line.trim())){flush();out.push('<hr>');continue;}if(/^[-*]\s/.test(line)){if(para.length||table.length)flush();if(!list){out.push('<ul>');list=true;}out.push('<li>'+inline(line.slice(2))+'</li>');continue;}if(list||table.length)flush();para.push(line);}flush();return front.lead+out.join('');}
 let archivePromise;
+function londonClock(){
+ const d=new Date(),opt={timeZone:'Europe/London'};
+ return [d.toLocaleDateString('sv-SE',opt),Number(d.toLocaleTimeString('en-GB',{...opt,hourCycle:'h23',hour:'2-digit'}))];
+}
+async function withRelease(data){
+ const [day,hour]=londonClock();
+ if(hour<9 || data.records[0]?.date>=day)return data;
+ try{
+  const res=await fetch('https://daily-focus-news.newswift4096.chatgpt.site/api/brief/'+day,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(6500)});
+  if(!res.ok)return data;
+  const issue=await res.json();
+  if(issue.date===day && issue.quality==='verified' && !issue.partial && typeof issue.body==='string' && issue.body.includes('<!-- EN-GB -->') && !/自绘|本站绘制|self[- ]drawn|in-house infographic|^!\[.*\.svg\b/im.test(issue.body)){
+   return {...data,records:[issue,...data.records]};
+  }
+ }catch{}
+ return data;
+}
 async function api(path){
-  archivePromise??=fetch(new URL('briefs.json',document.baseURI),{cache:'no-cache'}).then(async r=>{if(!r.ok)throw Error('归档暂时无法读取');return r.json();}).catch(e=>{archivePromise=null;throw e;});
+  archivePromise??=fetch(new URL('briefs.json',document.baseURI),{cache:'no-cache'}).then(async r=>{if(!r.ok)throw Error('归档暂时无法读取');return r.json();}).then(withRelease).catch(e=>{archivePromise=null;throw e;});
   const data=await archivePromise,records=data.records;
   const u=new URL(path,location.origin),today=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
   if(u.pathname==='/api/briefs'){const q=(u.searchParams.get('q')||'').trim().toLocaleLowerCase();const briefs=records.filter(r=>!q||(r.body+' '+r.summary).toLocaleLowerCase().includes(q)).map(r=>{const pos=r.body.toLocaleLowerCase().indexOf(q);return {date:r.date,summary:r.summary,quality:r.quality,updatedAt:r.updatedAt,excerpt:q?r.body.slice(Math.max(0,pos-35),Math.max(0,pos-35)+200):''};});return {today,count:briefs.length,briefs};}
@@ -305,9 +322,27 @@ function displayEdition(){
 async function show(date){const seq=++requestSeq;active=date;$('status').textContent='正在读取 '+date+'…';$('results').hidden=true;$('article').hidden=true;try{const [r]=await Promise.all([api('/api/brief/'+date),date<='2026-12-10'?getArchiveImages():null]);if(seq!==requestSeq)return;const d=new Date(date+'T12:00:00Z');$('dateHeading').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/London'}).format(d);$('weekday').textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Europe/London'}).format(d)+' · 英国时间';$('summary').textContent=r.summary;$('summary').hidden=!r.summary;$('notice').hidden=!(r.partial||date==='2026-10-22');$('notice').textContent=date==='2026-12-08'?'本期按现存归档展示。':'本期含资料补编，原始记录不完整。';$('status').textContent=r.quality==='archive'?'历史简报':'';const [zh,en]=r.body.split(/^<!-- EN-GB -->\s*$/m);
  edition=en?.trim()||date>='2026-12-14'?{zh,en,summary:r.summary}:null;
  $('article').innerHTML='';if(edition)displayEdition();else $('article').innerHTML=render(zh);$('article').hidden=false;window.dispatchEvent(new CustomEvent('brief-rendered',{detail:{date:r.date}}));nav();historyList();const u=new URL(location.href);if(date===all[0]?.date)u.searchParams.delete('date');else u.searchParams.set('date',date);u.searchParams.delete('q');history.replaceState(null,'',u);document.title=date+'｜每日重点新闻简报';}catch(e){if(seq!==requestSeq)return;$('dateHeading').textContent=date;$('status').textContent=e.message;$('summary').hidden=true;$('notice').hidden=true;$('nav').innerHTML='';$('mobileNav').innerHTML='';}}
-$('dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(b)show(b.dataset.date);});$('latest').onclick=async()=>{
+let followLatest=!new URLSearchParams(location.search).has('date'),refreshing=false;
+$('dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(b){followLatest=false;show(b.dataset.date)}});
+async function checkRelease(){
+ const [day,hour]=londonClock();
+ if(!followLatest||document.hidden||refreshing||hour<9||!all.length||all[0].date>=day||active!==all[0].date)return;
+ refreshing=true;
+ try{
+  archivePromise=null;
+  const result=await api('/api/briefs');
+  if(followLatest&&result.briefs[0]?.date===day&&active===all[0].date){all=result.briefs;historyList();await show(day)}
+ }catch{}finally{refreshing=false}
+}
+function planRelease(){
+ const now=new Date();
+ setTimeout(()=>{checkRelease();planRelease()},60100-now.getSeconds()*1000-now.getMilliseconds());
+}
+planRelease();document.addEventListener('visibilitychange',checkRelease);
+$('latest').onclick=async()=>{
+ followLatest=true;
  const seq=++requestSeq;archivePromise=null;
- try{const result=await api('/api/briefs');if(seq!==requestSeq)return;all=result.briefs;if(all.length)await show(all[0].date)}
+ try{const result=await api('/api/briefs');if(seq!==requestSeq)return;all=result.briefs;historyList();if(all.length)await show(all[0].date)}
  catch{if(seq===requestSeq)$('status').textContent=document.documentElement.lang==='en-GB'?'Unable to refresh. Please retry.':'刷新失败，请重试'}
 };
 
