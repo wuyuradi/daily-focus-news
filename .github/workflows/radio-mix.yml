@@ -1,0 +1,26 @@
+name: UK radio mix audit
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/radio-mix.yml', 'listen/mix_audit.py']
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check scene selection and record isolated browser output
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qy pulseaudio pulseaudio-utils xvfb
+          python -m venv "$RUNNER_TEMP/mix"
+          source "$RUNNER_TEMP/mix/bin/activate"
+          pip install -q numpy playwright
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=radio
+          pactl set-default-sink radio
+          xvfb-run -a python -u listen/mix_audit.py
