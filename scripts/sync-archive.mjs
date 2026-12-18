@@ -34,4 +34,4 @@ if(JSON.stringify(records)===JSON.stringify(previous.records)){console.log('Arch
 await writeFile('briefs.json',JSON.stringify({exportedAt:new Date().toISOString(),records}));
 console.log(`Updated archive: ${records.length} issues; latest ${records[0].date}`);
 
-// Synchronise the corrected historical and annual ChinaTCC30 resolutions across editions.
+// Refresh revised research sections after the second review of measurement scales and study conclusions.
