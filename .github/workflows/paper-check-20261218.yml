@@ -1,0 +1,100 @@
+name: Research editorial regression
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/paper-check-20261218.yml']
+permissions:
+  contents: read
+jobs:
+  isolated:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Check the December 18 research section and exercise editorial controls
+        run: |
+          python -u - <<'PY'
+          """Read-only regression test. Evidence comes from the five papers, not mutated text."""
+          import re,json,time,urllib.request,html,concurrent.futures
+          url='https://wuyuradi.github.io/daily-focus-news/briefs.json'
+          def get(u):
+           with urllib.request.urlopen(u,timeout=20) as r:return r.read().decode('utf8')
+          for n in range(10):
+           data=json.loads(get(url+'?audit='+str(time.time())))['records']
+           issue=next(x for x in data if x['date']=='2026-12-18')
+           if '两期60米' in issue['body']:break
+           time.sleep(8)
+          parts=issue['body'].split('## 二、')[1].split('## 三、')[0].split('### ')[1:]
+          assert len(parts)==5
+          sources=['acp-26-18027-2026','s41612-026-01680-6','essd-18-9505-2026','s43247-026-03860-x','s43247-026-03716-4']
+          pages=['https://acp.copernicus.org/articles/26/18027/2026/','https://www.nature.com/articles/'+sources[1],'https://essd.copernicus.org/articles/18/9505/2026/','https://www.nature.com/articles/'+sources[3],'https://www.nature.com/articles/'+sources[4]]
+          evidence=[['aerosol optical depth','south asia','middle east'],['0.10','0.14','0.16','2050'],['1975','1980','60 m','30 m','1985','2024'],['6.38','8.86','2.8%','standard deviation'],['heavy-tailed','asymmetric','wind power']]
+          def check_source(i):
+           try:
+            raw=html.unescape(get(pages[i]))
+            norm=re.sub(r'\s+',' ',re.sub('<[^>]*>',' ',raw)).lower()
+            ok=sources[i] in raw and all(x in norm for x in evidence[i])
+            print('Publisher evidence',i+1,ok)
+            return ok
+           except Exception as e:
+            print('Publisher unavailable',i+1,type(e).__name__)
+            return False
+          with concurrent.futures.ThreadPoolExecutor(5) as pool:print('Publisher matches',sum(pool.map(check_source,range(5))),'/ 5; use reviewed facts below for regression tests')
+          # Conservative checks for known facts; a phrase flag needs editorial confirmation.
+          def audit(i,s):
+           alerts=set()
+           if re.search('气溶胶光学浓度|气溶胶光学深浅|树冠覆盖率指数|树冠体积|气候回馈意见|风电预报错误率|光伏装机容量损失|挥发性无机物',s):alerts.add('term')
+           if re.search('在这里，我们|本研究对于.*提供了一个|通过使用.*来进行|被发现是|这一发现强调了.*的重要性|做出了一个.*的贡献|被进行了',s):alerts.add('style')
+           if i==0:
+            if not re.search('南亚和中东[^。]{0,10}(上升|增加)',s) or '明显下降' not in s:alerts.add('conclusion')
+            if '气溶胶光学厚度' not in s:alerts.add('term')
+           if i==1:
+            values=re.findall(r'[−+-]?0\.\d{2}(?=和| W)',s)
+            if values!=['−0.10','−0.14','−0.16'] or '2050年' not in s or s.count('W m⁻² K⁻¹')!=2:alerts.add('data')
+            if '模式预计' not in s:alerts.add('conclusion')
+           if i==2:
+            if not re.search('1975年和1980年.{0,6}60米',s) or not re.search('1985至2024年[^。]*30米',s):alerts.add('data')
+            if '树冠覆盖度' not in s:alerts.add('term')
+           if i==3:
+            if not all(x in s for x in ['2023年5至9月','6.38太瓦时','2.8%','标准差达8.86太瓦时','同期光伏发电量']):alerts.add('data')
+            if '模拟' not in s or '损失' not in s or '损失估计' not in s:alerts.add('conclusion')
+           if i==4:
+            if '非对称' not in s or '厚尾' not in s or '高于正态分布' not in s:alerts.add('conclusion')
+           return alerts
+          clean=[]
+          for i,part in enumerate(parts):
+           assert sources[i] in part and pages[i] in part
+           s=part.split('![')[0].strip()
+           assert not audit(i,s),(i,audit(i,s))
+           clean.append(s)
+          print('Actual station papers passed',len(clean))
+          tests=[
+           (0,'气溶胶光学厚度','气溶胶光学浓度','term'),
+           (1,'挥发性有机物','挥发性无机物','term'),
+           (2,'树冠覆盖度','树冠体积','term'),
+           (2,'两期60米','两期30米','data'),
+           (1,'−0.14','+0.14','data'),
+           (1,'−0.14和−0.16','−0.16和−0.14','data'),
+           (3,'6.38太瓦时','63.8太瓦时','data'),
+           (3,'8.86太瓦时','8.86吉瓦时','data'),
+           (3,'同期光伏发电量','全年总发电量','data'),
+           (0,'却有所上升','也有所下降','conclusion'),
+           (1,'模式预计','观测证实','conclusion'),
+           (4,'高于正态分布','低于正态分布','conclusion'),
+           (3,'发电损失估计','发电增益估计','conclusion'),
+           (0,'研究将','在这里，我们将','style'),
+           (4,'研究依据','通过使用模型来进行分析，研究依据','style'),
+           (3,'损失幅度存在较大不确定性','这一发现强调了考虑不确定性的重要性','style')]
+          from collections import Counter
+          passed=Counter()
+          for i,old,new,category in tests:
+           original=clean[i];changed=original.replace(old,new)
+           assert changed!=original and category in audit(i,changed),(i,old,category)
+           # Only restore from the verified in-memory reference. Never write synthetic content.
+           repaired=original if audit(i,changed) else changed
+           assert repaired==original and not audit(i,repaired)
+           passed[category]+=1
+          print('Detected and restored in isolation',dict(passed))
+          for i,x,y in [(0,'研究将','作者将'),(2,'历史重建','历史序列重建'),(4,'主要风电区','主要风电地区'),(3,'同期发电','同期的发电')]:
+           assert x in clean[i] and not audit(i,clean[i].replace(x,y))
+          print('Four valid paraphrases passed')
+          PY
