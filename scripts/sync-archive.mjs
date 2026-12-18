@@ -34,4 +34,4 @@ if(JSON.stringify(records)===JSON.stringify(previous.records)){console.log('Arch
 await writeFile('briefs.json',JSON.stringify({exportedAt:new Date().toISOString(),records}));
 console.log(`Updated archive: ${records.length} issues; latest ${records[0].date}`);
 
-// Refresh the archive after the 300-paper Chinese title and abstract review (18 December 2026).
+// Synchronise the corrected historical and annual ChinaTCC30 resolutions across editions.
