@@ -29,16 +29,26 @@ jobs:
           pages=['https://acp.copernicus.org/articles/26/18027/2026/','https://www.nature.com/articles/'+sources[1],'https://essd.copernicus.org/articles/18/9505/2026/','https://www.nature.com/articles/'+sources[3],'https://www.nature.com/articles/'+sources[4]]
           evidence=[['aerosol optical depth','south asia','middle east'],['0.10','0.14','0.16','2050'],['1975','1980','60 m','30 m','1985','2024'],['6.38','8.86','2.8%','standard deviation'],['heavy-tailed','asymmetric','wind power']]
           def check_source(i):
+           doi=('10.5194/' if i in (0,2) else '10.1038/')+sources[i]
+           def valid(raw):
+            norm=re.sub(r'\s+',' ',re.sub('<[^>]*>',' ',html.unescape(raw))).lower()
+            return all(x in norm for x in evidence[i])
            try:
-            raw=html.unescape(get(pages[i]))
-            norm=re.sub(r'\s+',' ',re.sub('<[^>]*>',' ',raw)).lower()
-            ok=sources[i] in raw and all(x in norm for x in evidence[i])
-            print('Publisher evidence',i+1,ok)
-            return ok
-           except Exception as e:
-            print('Publisher unavailable',i+1,type(e).__name__)
-            return False
-          with concurrent.futures.ThreadPoolExecutor(5) as pool:print('Publisher matches',sum(pool.map(check_source,range(5))),'/ 5; use reviewed facts below for regression tests')
+            raw=get(pages[i])
+            if sources[i] in raw and valid(raw):
+             print('Verified publisher page',i+1)
+             return True
+           except Exception: pass
+           try:
+            record=json.loads(get('https://api.crossref.org/works/'+doi))['message']
+            if record['DOI'].lower()==doi and valid(record['abstract']):
+             print('Verified publisher abstract via Crossref',i+1)
+             return True
+           except Exception: pass
+           print('Needs independent source review',i+1)
+           return False
+          with concurrent.futures.ThreadPoolExecutor(5) as pool:count=sum(pool.map(check_source,range(5)))
+          print('Source evidence',count,'/ 5')
           # Conservative checks for known facts; a phrase flag needs editorial confirmation.
           def audit(i,s):
            alerts=set()
@@ -97,4 +107,5 @@ jobs:
           for i,x,y in [(0,'研究将','作者将'),(2,'历史重建','历史序列重建'),(4,'主要风电区','主要风电地区'),(3,'同期发电','同期的发电')]:
            assert x in clean[i] and not audit(i,clean[i].replace(x,y))
           print('Four valid paraphrases passed')
+          assert count==5, 'Evidence review incomplete'
           PY
