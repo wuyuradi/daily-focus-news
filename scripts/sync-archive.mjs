@@ -34,4 +34,4 @@ if(JSON.stringify(records)===JSON.stringify(previous.records)){console.log('Arch
 await writeFile('briefs.json',JSON.stringify({exportedAt:new Date().toISOString(),records}));
 console.log(`Updated archive: ${records.length} issues; latest ${records[0].date}`);
 
-// Manual sync trigger: 2026-12-16 image validation repair
+// Rebuild the archive after the 2026-12-18 paper review, retaining historic artwork outside research.
