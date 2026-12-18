@@ -43,7 +43,7 @@ form.onsubmit=async e=>{
  const {signal}=controller,ticket=generation,timer=setTimeout(()=>{if(ticket===generation)controller.abort()},30000);
  status.textContent='检索中…';
  try{
- const today=new Date().toISOString().slice(0,10);
+ const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'});
  // 2026 新锐分区一区. Reviewed title/ISSN pairs only.
  // https://kjc.cdmc.edu.cn/art/2026/4/1/art_299_101218.html
  const tierOne={
@@ -72,14 +72,17 @@ form.onsubmit=async e=>{
   "2212-0947": "Weather and Climate Extremes",
   "2694-1589": "Journal of Remote Sensing",
   "1548-1603": "GIScience & Remote Sensing",
-  "1674-9871": "Geoscience Frontiers"
+  "1674-9871": "Geoscience Frontiers",
+  "1866-3508": "Earth System Science Data",
+  "1027-5606": "Hydrology and Earth System Sciences",
+  "2190-4979": "Earth System Dynamics"
 };
  const flagship='0028-0836|0036-8075';
  const specialist=Object.keys(tierOne).slice(2).join('|');
- const cutoff=new Date();cutoff.setUTCFullYear(cutoff.getUTCFullYear()-2);
+ const cutoff=new Date(today+'T00:00:00Z'),month=cutoff.getUTCMonth();cutoff.setUTCFullYear(cutoff.getUTCFullYear()-1);if(month!==cutoff.getUTCMonth())cutoff.setUTCDate(0);
  async function retrieve(issns){
  const u=new URL('https://api.openalex.org/works');
- u.search=new URLSearchParams({filter:'title_and_abstract.search:'+translate(topic).replace(/[|:]/g,' ')+',primary_location.source.issn:'+issns+',to_publication_date:'+today+',is_retracted:false,has_abstract:true,type:article',sort:'publication_date:desc',per_page:'12',select:'id,title,doi,publication_date,authorships,primary_location,abstract_inverted_index'});
+ u.search=new URLSearchParams({filter:'title_and_abstract.search:'+translate(topic).replace(/[|:]/g,' ')+',primary_location.source.issn:'+issns+',from_publication_date:'+cutoff.toISOString().slice(0,10)+',to_publication_date:'+today+',is_retracted:false,has_abstract:true,type:article',sort:'publication_date:desc',per_page:'12',select:'id,title,doi,publication_date,authorships,primary_location,abstract_inverted_index'});
  const response=await fetch(u,{signal,credentials:'omit',referrerPolicy:'no-referrer'});
  if(!response.ok)throw Error();
  return (await response.json()).results;
@@ -88,15 +91,15 @@ form.onsubmit=async e=>{
  if(groups.every(g=>g.status==='rejected'))throw Error();
  const [main,other]=groups.map(g=>g.value||[]);
  const recent=w=>w.publication_date>=cutoff.toISOString().slice(0,10);
- const ranked=[...main.filter(recent),...other.filter(recent),...[...main,...other].filter(w=>!recent(w)).sort((a,b)=>b.publication_date.localeCompare(a.publication_date))];
+ const ranked=[...main.filter(recent),...other.filter(recent)];
  const seen=new Set();
- const works=ranked.filter(w=>{
+ const pool=ranked.filter(w=>{
  const journal=w.primary_location?.source;
  if(![journal?.issn_l,...(journal?.issn||[])].some(id=>Object.hasOwn(tierOne,id)))return false;
  const key=w.title?.trim().toLowerCase();
  if(!key||seen.has(key)||!w.publication_date||w.publication_date>today||!experts(w).length||url(w.doi||w.primary_location?.landing_page_url)==='#'||abstract(w.abstract_inverted_index).length<35)return false;
  seen.add(key);return true;
- }).slice(0,4).sort((a,b)=>b.publication_date.localeCompare(a.publication_date));
+ });const chosen=new Set(),works=[];for(const w of pool){const id=w.primary_location.source.id||w.primary_location.source.issn_l;if(chosen.has(id))continue;chosen.add(id);works.push(w);if(works.length===4)break}for(const w of pool){if(works.length===4)break;if(!works.includes(w))works.push(w)}works.sort((a,b)=>b.publication_date.localeCompare(a.publication_date));
  if(ticket!==generation)return;
  status.textContent='翻译中…';
  const papers=(await Promise.allSettled(works.map(async w=>{
