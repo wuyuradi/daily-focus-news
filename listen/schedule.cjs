@@ -28,7 +28,7 @@ function storyGroups(s){
   const stampLine=rest.find(t=>/^\*\*(?:Date|Published|First published|Updated|Status)\b/i.test(t.trim()));
   const stampParts=stampLine?.match(/^(\*\*.*?\*\*)\s*(.*)$/);
   const stamp=stampParts?.[1]||stampLine||"";
-  let body=rest.flatMap(t=>t===stampLine?[stampParts?.[2]||""]:[t]).filter(t=>!/^(\s*$|\s*!|[\[|#>]|[-+]\s|\*[^*]|(?:\*\*)?(?:Related experts|Sources?|Image|Photo|Experts?)[：: ])/i.test(t)).map(clean).filter(t=>t.length>20&&!/^(?:https|www\.|DOI:|ORCID)/.test(t)).join(' ');
+  let body=rest.flatMap(t=>t===stampLine?[stampParts?.[2]||""]:[t]).filter(t=>!/^(\s*$|\s*!|[\[|#>]|[-+]\s|\*[^*]|(?:\*\*)?(?:Related experts|Sources?|Image|Photo|Experts?)[：:])/i.test(t)).map(clean).filter(t=>t.length>20&&!/^(?:https|www\.|DOI:|ORCID)/.test(t)).join(' ');
   return [clean(title),body,clean(stamp)]
  })).filter(group=>group.length>=3).slice(0,5)
 }
