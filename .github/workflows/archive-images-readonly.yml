@@ -13,35 +13,42 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: pip -q install pillow requests beautifulsoup4
+      - run: pip -q install pillow requests beautifulsoup4 ImageHash
       - run: |
           python -u - <<'PY'
           import requests,concurrent.futures as c,json,io,re,hashlib
           from PIL import Image
           from bs4 import BeautifulSoup
           photos=json.load(open('archive-photos.json'))
-          def check(item):
-           k,v=item
+          import imagehash,urllib.parse as up
+          sources=json.loads(r'''{"modi1":"https://newsonair.gov.in/pm-modi-embarks-on-four-nation-visit-to-czech-republic-canada-us-and-belgium-to-strengthen-strategic-and-economic-ties/","modi3":"https://theprint.in/diplomacy/pm-modi-kicks-off-four-nation-tour-to-deepen-indias-strategic-and-economic-ties/3122682/?amp=","modi4":"https://timesofindia.indiatimes.com/india/will-deepen-indias-strategic-economic-ties-pm-modi-kicks-off-four-nation-tour-covering-czech-republic-canada-us-belgium-whats-on-agenda/articleshow/136609438.cms","modi8":"https://www.business-standard.com/politics/four-nations-nine-days-and-a-world-of-deals-pm-modi-s-diplomatic-tour-126120600561_1.html","oct0":"https://www.mofa.go.jp/fp/nsp/pageite_000001_00006.html","oct2":"https://www.upi.com/Top_News/World-News/2026/11/01/japan-quad-united-states-australia-india-china/3081793577593/","oct5":"https://www.deccanchronicle.com/amp/world/quad-pledges-85-million-for-ai-access-boosts-critical-minerals-cooperation-2000677","food3":"https://www.daily-sun.com/business/907021/from-grains-to-chicken-india-faces-prolonged-food-inflation","food4":"https://www.thedailystar.net/business/economy/news/india-faces-prolonged-food-inflation-4314821","food6":"https://english.aaj.tv/news/amp/330479152","food7":"https://www.business-standard.com/amp/economy/news/from-grains-to-chicken-and-milk-india-faces-prolonged-food-inflation-126110300578_1.html","usd1":"https://www.kitco.com/news/off-the-wire/2026-11-18/dollar-19-month-high-policymakers-data-cement-december-rate-hike-bets","usd5":"https://economictimes.indiatimes.com/markets/forex/forex-news/dollar-holds-near-19-month-high-as-data-supports-case-for-us-rate-hikes/articleshow/135945560.cms","usd6":"https://sana.sy/en/economic/2359662/","usd7":"https://www.emirates247.com/business/dollar-holds-near-19-month-high-as-data-supports-case-for-us-rate-hikes/7906","rupee1":"https://economictimes.indiatimes.com/markets/forex/forex-news/rupee-slips-after-rbi-asks-oil-firms-to-partly-tap-market-for-dollars/articleshow/136325731.cms","rupee2":"https://www.gulf-times.com/article/737498/business/india-rupee-seen-set-to-resume-slide-as-foreign-inflows-remain-weak/amp","rupee3":"https://economictimes.indiatimes.com/markets/forex/indian-rupee-strengthens-past-94/-as-oil-slides-foreign-inflows-return/articleshow/135604040.cms","fx0":"https://economictimes.indiatimes.com/markets/forex/indian-rupee-breaks-six-day-winning-streak-on-state-banks-dollar-bids/articleshow/135678769.cms","fx3":"https://www.brecorder.com/news/40448118/indian-rupee-breaks-six-day-winning-streak-on-state-banks-dollar-bids","fx4":"https://www.brecorder.com/news/amp/40448087","fx5":"https://bfsi.economictimes.indiatimes.com/articles/india-rupee-indian-rupee-extends-rally-putting-rbis-dollar-buying-threshold-in-focus/135675476?commentid=135675476&frmsrc=amp_news_comment","moody1":"https://www.business-standard.com/economy/news/moody-s-retains-india-s-fy27-growth-forecast-at-7-on-resilient-demand-126111101341_1.html","moody2":"https://ddindia.co.in/2026/11/moodys-ups-indias-fy27-growth-estimate-to-7-pc-on-broad-based-momentum/","moody3":"https://www.moneycontrol.com/news/business/moody-s-raises-india-growth-forecast-to-7-for-2026-and-2027-sees-signs-of-private-capex-revival-14077267.html","moody4":"https://www.livemint.com/economy/moodys-india-fy27-growth-forecast-7-momentum-through-2028-domestic-demand-economic-resilience-11794406069442.html","moody6":"https://www.fortuneindia.com/economy/moodys-raises-indias-fy27-growth-forecast-to-7-on-broad-based-economic-momentum/169707","inflows2":"https://www.business-standard.com/amp/markets/news/fpis-buy-14-796-cr-worth-indian-stocks-in-biggest-daily-inflow-since-2021-126110502078_1.html","inflows3":"https://www.livemint.com/market/indian-stocks-set-for-pullback-after-sharp-rally-on-oil-slide-foreign-inflows-11793932289845.html?openSearch=true","inflows4":"https://www.daily-sun.com/world/907586","inflows6":"https://www.vccircle.com/stocksdraw-biggest-foreign-inflow-in-nearly-six-years-as-oil-falls-ai-trade-cools?amp=1","poll3":"https://www.devdiscourse.com/article/international/4001459-poll-india-rupee-set-to-resume-slide-as-foreign-inflows-remain-weak","poll5":"https://www.gulf-times.com/gulftimes/uploads/pdf/2026/11/06/business-20261106-1-1793917084.pdf?ts=1793917084#page=3","poll7":"https://qmvn.vn/en/article/9c8d0450-37cf-4def-add0-aad4b68b76d0/"}''')
+          def pic(u):
+           r=requests.get(u,timeout=12);r.raise_for_status()
+           im=Image.open(io.BytesIO(r.content));im.draft('RGB',(440,300));im.load()
+           assert min(im.size)>=100
+           return str(imagehash.phash(im)),str(imagehash.dhash(im))
+          def candidate(item):
+           k,url=item
            try:
-            r=requests.get(v[0],timeout=14)
-            im=Image.open(io.BytesIO(r.content)); im.load()
-            if min(im.size)<50:print('SMALL',k)
-           except Exception as e:print('BAD',k,locals().get('r').status_code if 'r' in locals() else type(e).__name__,v[0][:86])
-          with c.ThreadPoolExecutor(10) as p:list(p.map(check,photos.items()))
-          def inspect(item):
-           k,v=item
-           if 'indianexpress.com' not in v[0]:return
-           try:
-            r=requests.get(v[1],timeout=12)
-            pg=BeautifulSoup(r.content,'html.parser')
-            tags=pg.select('meta[property="og:image"]')
-            print('SOURCE',k,r.status_code,tags[0]['content'] if tags else '-')
-            for u in dict.fromkeys([v[0],*(t['content'] for t in tags),v[0]+'?w=1200',v[0]+'?w=640']):
-             res=requests.get(u,timeout=12)
+            r=requests.get(url,timeout=12);r.raise_for_status()
+            soup=BeautifulSoup(r.content,'html.parser')
+            tags=soup.select('meta[property="og:image"],meta[name="twitter:image"]')
+            urls=list(dict.fromkeys([up.urljoin(url,t['content']) for t in tags if t.get('content')]))
+            if k=='oct0':urls=[up.urljoin(url,t['src']) for t in soup.select('img[src]') if '/files/' in t['src']][:4]+urls
+            for j,u in enumerate(urls[:4]):
              try:
-              im=Image.open(io.BytesIO(res.content));im.load()
-              print('GOOD',k,im.size,u)
-             except:print('ERR',k,res.status_code,res.headers.get('Content-Type'),res.content[:70])
-           except Exception as e:print('FAIL',k,type(e).__name__)
-          with c.ThreadPoolExecutor(4) as p:list(p.map(inspect,photos.items()))
+              if any(x in u.lower() for x in ['logo','placeholder','default']):continue
+              a,b=pic(u)
+              print('OPTION',json.dumps([k,j,u,a,b,[(t.get('alt')or'')[:110] for t in soup.select('img') if u.split('?')[0].split('/')[-1] in str(t)][:1],soup.title.get_text(strip=True)[:70]]))
+             except:pass
+           except:pass
+          with c.ThreadPoolExecutor(8) as p:list(p.map(candidate,sources.items()))
+          allu=set(v[0] for v in photos.values())
+          for r in json.load(open('briefs.json'))['records']:allu.update(re.findall(r'!\[[^\]]*\]\((https://[^\s)]+)\)',r['body']))
+          def historical(u):
+           try:return ''.join(pic(u))
+           except:return None
+          with c.ThreadPoolExecutor(10) as p:vals=[v for v in p.map(historical,sorted(allu)) if v]
+          print('COUNT',len(vals),len(allu))
+          for i in range(0,len(vals),40):print('HASHES',','.join(vals[i:i+40]))
           PY
