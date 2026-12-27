@@ -1,0 +1,55 @@
+name: Anonymous archive test
+on:
+  push:
+    branches: [codex/period-reviews-20261227]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP" playwright-core@1.55.0
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/node_modules"
+          node - <<'JS'
+          const fs=require('fs'),assert=require('assert');
+          (async()=>{
+          const b=await require('playwright-core').chromium.launch({channel:'chrome'}),p=await b.newPage(),home='https://wuyuradi.github.io/daily-focus-news/';
+          p.setDefaultTimeout(5000)
+          p.on('pageerror',e=>console.log('CHECK error',e.message))
+          await p.route('**/*',r=>{
+           const u=r.request().url().split('?')[0];
+           if(u===home)return r.fulfill({contentType:'text/html',path:'index.html'});
+           if(u===home+'briefs.json'||u===home+'research.js')return r.fulfill({path:u.slice(home.length)});
+           return r.abort()
+          })
+          await p.goto(home)
+          await p.waitForSelector('#dates button.active')
+          console.log('CHECK calendar',await p.locator('#dates').innerText())
+          await p.selectOption('#dates select:last-child','10')
+          await p.click('[data-date="2026-10-20"]')
+          await p.waitForSelector('[data-date="2026-10-20"].active')
+          await p.setViewportSize({width:375,height:760})
+          await p.click('.archive-title')
+          await p.click('.rangeLinks a')
+          await p.waitForSelector('#roundup article')
+          for(const k of ['week','month','quarter','year']){
+           await p.goto(home+'?review='+k+'&date=2026-12-27')
+           await p.waitForSelector('#roundup article')
+           const n=await p.locator('#roundup article').count()
+           console.log('CHECK',k,n,await p.locator('#roundup h2').first().innerText())
+           assert(n===(k==='week'?5:10))
+           assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+          }
+          await p.click('#roundup header a:last-child')
+          await p.waitForSelector('html[lang=en-GB] #roundup article')
+          console.log('CHECK English',await p.locator('#roundup h2').first().innerText())
+          await p.click('#roundup article a')
+          await p.waitForSelector('#article h2')
+          console.log('CHECK return',await p.locator('#article h2').first().innerText())
+          await b.close()
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
