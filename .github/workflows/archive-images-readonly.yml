@@ -1,0 +1,69 @@
+name: Anonymous archive image verification
+on:
+  push:
+    branches: [codex/archive-image-check-20261227]
+    paths: ['.github/workflows/archive-images-readonly.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP" playwright-core@1.55.0
+      - name: Decode original images, retry failures with empty cache
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/node_modules"
+          node - <<'JS'
+          const {chromium}=require("playwright-core"),fs=require("fs")
+          const data=JSON.parse(fs.readFileSync("briefs.json")).records
+          const urls=new Map()
+          for(const {date,body} of data){
+            let i=0
+            for(const [,label,u] of body.split('<!-- EN-GB -->')[0].matchAll(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g)){
+              i++
+              if(!urls.has(u)) urls.set(u,[date,i,label.slice(0,55)])
+            }
+          }
+          const photos=JSON.parse(fs.readFileSync('archive-photos.json'))
+          for(const [key,photo] of Object.entries(photos)){
+            const u=Array.isArray(photo)?photo[0]:photo.url
+            if(typeof u==='string'&&u.startsWith('https://')&&!urls.has(u))urls.set(u,[key,'archive'])
+          }
+          ;(async()=>{
+            const b=await chromium.launch({channel:'chrome',headless:true})
+            let queue=[...urls.keys()]
+            console.log('TOTAL',queue.length)
+            for(let attempt=1;attempt<=2;attempt++){
+              const page=await b.newPage()
+              await page.route('https://wuyuradi.github.io/daily-focus-news/',r=>r.fulfill({contentType:'text/html',body:'<html></html>'}))
+              await page.goto('https://wuyuradi.github.io/daily-focus-news/')
+              const status=new Map()
+              page.on('response',r=>status.set(r.url(),r.status()))
+              page.on('requestfailed',r=>status.set(r.url(),r.failure()?.errorText))
+              const bad=[]
+              await Promise.all(Array.from({length:12},async()=>{
+                while(queue.length){
+                  const u=queue.shift()
+                  const wh=await page.evaluate(u=>new Promise(ok=>{
+                    const im=new Image()
+                    im.referrerPolicy='no-referrer'
+                    const timer=setTimeout(()=>ok([0,0]),18000)
+                    im.onload=()=>{clearTimeout(timer);ok([im.naturalWidth,im.naturalHeight])}
+                    im.onerror=()=>{clearTimeout(timer);ok([0,0])}
+                    im.src=u
+                  }),u)
+                  if(Math.min(...wh)<48){bad.push(u);console.log('RECHECK',attempt,JSON.stringify(urls.get(u)),status.get(u),u.slice(0,155))}
+                }
+              }))
+              await page.close()
+              console.log('FAILED',attempt,bad.length)
+              queue=bad
+              if(!queue.length)break
+            }
+            await b.close()
+          })().catch(e=>{console.error(e);process.exitCode=1})
+          JS
