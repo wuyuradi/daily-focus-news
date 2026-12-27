@@ -13,43 +13,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: pip -q install pillow requests beautifulsoup4 ImageHash
+      - run: npm install --prefix "$RUNNER_TEMP" playwright-core@1.55.0
       - run: |
-          python -u - <<'PY'
-          import requests,concurrent.futures as c,json,io,re,hashlib
-          from PIL import Image
-          from bs4 import BeautifulSoup
-          photos=json.load(open('archive-photos.json'))
-          import imagehash,urllib.parse as up
-          sources=json.loads(r'''{"oct7":"https://bdnews24.com/economy/jdto6ysgxc","oct8":"https://www.theweek.in/wire-updates/international/2026/10/31/quad-steps-up-cooperation-in-ai-critical-minerals-to-set-up-business-leaders-forum.html","quad20":"https://theprint.in/world/rubio-hosts-quad-foreign-ministers-on-sidelines-of-g20-meet/3087157/","quad23":"https://www.ndtv.com/india-news/quad-foreign-ministers-reaffirm-committment-to-free-indo-pacific-statement-12265101?pfrom=home-ndtvworld_icymi","quad22":"https://timesofindia.indiatimes.com/world/us/jaishankar-rubio-review-india-us-bilateral-cooperation-during-atlanta-meeting/articleshow/135387264.cms?frm=save_for_later_amp","quad210":"https://www.hindustantimes.com/india-news/quad-exploring-leaders-meet-on-margins-of-asean-101792175797092.html/","fx1":"https://www.moneycontrol.com/news/currency/rupee-breaks-six-day-winning-streak-on-state-banks-dollar-bids-14075721.html","fx6":"https://uk.marketscreener.com/news/indian-rupee-tracks-ai-volatility-oil-inflation-data-next-test-for-bonds-ce785fd3d989f126","fx7":"https://bfsi.economictimes.indiatimes.com/articles/india-rupee-indian-rupee-extends-rally-putting-rbis-dollar-buying-threshold-in-focus/135675476?frmsrc=amp_news","rupee5":"https://www.financialexpress.com/policy/economy-rbi-turns-net-seller-of-dollars-after-4-months-offloads-23-84-billion-in-october-4419338/","gulf":"https://www.gulf-times.com/article/737498/business/india-rupee-seen-set-to-resume-slide-as-foreign-inflows-remain-weak","stock":"https://www.vccircle.com/stocksdraw-biggest-foreign-inflow-in-nearly-six-years-as-oil-falls-ai-trade-cools","quad3":"https://www.deccanchronicle.com/world/quad-pledges-85-million-for-ai-access-boosts-critical-minerals-cooperation-2000677"}''')
-          def pic(u):
-           r=requests.get(u,timeout=12);r.raise_for_status()
-           im=Image.open(io.BytesIO(r.content));im.draft('RGB',(440,300));im.load()
-           assert min(im.size)>=100
-           return str(imagehash.phash(im)),str(imagehash.dhash(im))
-          import base64
-          def examine(kv):
-           k,u=kv
-           try:
-            r=requests.get(u,timeout=12)
-            r.raise_for_status()
-            im=Image.open(io.BytesIO(r.content));im.load()
-            s=im.size
-            a,b=str(imagehash.phash(im)),str(imagehash.dhash(im))
-            im.thumbnail((128,84))
-            out=io.BytesIO();im.convert('RGB').save(out,'JPEG',quality=62)
-            return [k,s,a,b,base64.b64encode(out.getvalue()).decode()]
-           except Exception as e:return [k,str(e)[:50]]
-          opts=json.loads(r'''{"fx3":"https://i.brecorder.com/primary/2026/11/04080610b68c2c9.webp","fx5":"https://etimg.etb2bimg.com/photo/135675499.cms?mod=2457559","inflows4":"https://dscdn.daily-sun.com/english/uploads/news_photos/2026/11/06/India_stocks_NSE-6aeda7cd0c1d9.jpg"}''')
-          def get(kv):
-           k,u=kv
-           try:
-            r=requests.get(u,timeout=10);soup=BeautifulSoup(r.content,'html.parser')
-            t=soup.select_one('meta[property="og:image"]')
-            if t:opts[k]=up.urljoin(u,t['content'])
-           except:pass
-          with c.ThreadPoolExecutor(8) as p:list(p.map(get,sources.items()))
-          print('FOUND',json.dumps(opts))
-          with c.ThreadPoolExecutor(6) as p:
-           for data in p.map(examine,opts.items()):print('PREVIEW',json.dumps(data))
-          PY
+          export NODE_PATH="$RUNNER_TEMP/node_modules"
+          node - <<'JS'
+          const {chromium}=require('playwright-core'),fs=require('fs')
+          const page=fs.readFileSync('index.html','utf8').replace('function alternate(img){',"const pressAlternates={\n \"12-08-10\": [\n  \"https://newsonair.gov.in/wp-content/uploads/2026/12/modi-1.png\",\n  \"https://newsonair.gov.in/pm-modi-embarks-on-four-nation-visit-to-czech-republic-canada-us-and-belgium-to-strengthen-strategic-and-economic-ties/\",\n  \"Akashvani News\",\n  \"https://images.indianexpress.com/2026/12/PM-Modi-3.jpg\"\n ],\n \"11-06-12\": [\n  \"https://dscdn.daily-sun.com/english/uploads/news_photos/2026/11/06/India_stocks_NSE-6aeda7cd0c1d9.jpg\",\n  \"https://www.daily-sun.com/world/907586\",\n  \"Daily Sun\",\n  \"https://images.indianexpress.com/2024/10/mumbai-stock-exchange.jpg\"\n ],\n \"11-01-04\": [\n  \"https://media.assettype.com/bdnews24-english/2026-10-31/xhl3nffk/quad-01-31102026.jpg?w=1200&ar=40%3A21&auto=format%2Ccompress&ogImage=true&mode=crop&enlarge=true&overlay=https%3A%2F%2Fmedia.assettype.com%2Fbdnews24-english%2F2026-08-19%2Fv2z58b9u%2Fbdnews24_default_social_strip.jpg&overlay_position=bottom&overlay_width=100\",\n  \"https://bdnews24.com/economy/jdto6ysgxc\",\n  \"bdnews24\",\n  \"https://images.indianexpress.com/2026/07/22QuadForeignMinistersMeet.jpg\"\n ],\n \"11-18-12\": [\n  \"https://sana.sy/en/wp-content/uploads/2026/11/Dollar-holds-near-19-month-high-as-Fed-rate-hike-bets-strengthen.jpg\",\n  \"https://sana.sy/en/economic/2359662/\",\n  \"SANA\",\n  \"https://images.indianexpress.com/2025/12/notes.jpg\"\n ],\n \"11-04-14\": [\n  \"https://images.moneycontrol.com/static-mcnews/2026/11/20261104043903_473673123.jpg\",\n  \"https://www.moneycontrol.com/news/currency/rupee-breaks-six-day-winning-streak-on-state-banks-dollar-bids-14075721.html\",\n  \"Moneycontrol\",\n  \"https://images.indianexpress.com/2024/12/indian-rupee-us-dollar-1.jpg\"\n ],\n \"11-11-12\": [\n  \"https://images.moneycontrol.com/static-mcnews/2023/08/Moody_s-USA-Reuters.jpeg\",\n  \"https://www.moneycontrol.com/news/business/moody-s-raises-india-growth-forecast-to-7-for-2026-and-2027-sees-signs-of-private-capex-revival-14077267.html\",\n  \"Moneycontrol\",\n  \"https://images.indianexpress.com/2026/08/food-market-shopping.jpg\"\n ],\n \"11-09-11\": [\n  \"https://i.brecorder.com/primary/2026/11/04080610b68c2c9.webp\",\n  \"https://www.brecorder.com/news/40448118/indian-rupee-breaks-six-day-winning-streak-on-state-banks-dollar-bids\",\n  \"Business Recorder\",\n  \"https://images.indianexpress.com/2022/06/rupee-low-pixabay-1200-1.jpg\"\n ],\n \"11-03-14\": [\n  \"https://i.aaj.tv/large/2026/11/03153212ac5be07.webp\",\n  \"https://english.aaj.tv/news/amp/330479152\",\n  \"Aaj News\",\n  \"https://images.indianexpress.com/2026/09/monsoon.jpg\"\n ]\n};\n function alternate(img){").replace("  if(line?.nextElementSibling?.classList.contains('photo-caption'))line.nextElementSibling.hidden=true;","  const press=pressAlternates[img.dataset.archivePhoto];\n  if(press && img.src===press[3] && !img.dataset.pressRetry){\n    img.dataset.pressRetry='1';\n    const [src,href,credit]=press;\n    const caption=line?.nextElementSibling;\n    const en=document.documentElement.lang==='en-GB';\n    if(caption?.classList.contains('photo-caption')){\n      const a=document.createElement('a');\n      a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=credit;\n      caption.replaceChildren(en?'File photo · ':'相关资料图 · ',a);\n    }\n    img.alt=en?'File photo':'相关资料图';\n    img.loading='eager';img.src=src;\n    timers.set(img,setTimeout(()=>alternate(img),18000));\n    return;\n  }\n  if(line?.nextElementSibling?.classList.contains('photo-caption'))line.nextElementSibling.hidden=true;")
+          const opts={"12-08-10":["https://newsonair.gov.in/wp-content/uploads/2026/12/modi-1.png","https://newsonair.gov.in/pm-modi-embarks-on-four-nation-visit-to-czech-republic-canada-us-and-belgium-to-strengthen-strategic-and-economic-ties/","Akashvani News","https://images.indianexpress.com/2026/12/PM-Modi-3.jpg"],"11-06-12":["https://dscdn.daily-sun.com/english/uploads/news_photos/2026/11/06/India_stocks_NSE-6aeda7cd0c1d9.jpg","https://www.daily-sun.com/world/907586","Daily Sun","https://images.indianexpress.com/2024/10/mumbai-stock-exchange.jpg"],"11-01-04":["https://media.assettype.com/bdnews24-english/2026-10-31/xhl3nffk/quad-01-31102026.jpg?w=1200&ar=40%3A21&auto=format%2Ccompress&ogImage=true&mode=crop&enlarge=true&overlay=https%3A%2F%2Fmedia.assettype.com%2Fbdnews24-english%2F2026-08-19%2Fv2z58b9u%2Fbdnews24_default_social_strip.jpg&overlay_position=bottom&overlay_width=100","https://bdnews24.com/economy/jdto6ysgxc","bdnews24","https://images.indianexpress.com/2026/07/22QuadForeignMinistersMeet.jpg"],"11-18-12":["https://sana.sy/en/wp-content/uploads/2026/11/Dollar-holds-near-19-month-high-as-Fed-rate-hike-bets-strengthen.jpg","https://sana.sy/en/economic/2359662/","SANA","https://images.indianexpress.com/2025/12/notes.jpg"],"11-04-14":["https://images.moneycontrol.com/static-mcnews/2026/11/20261104043903_473673123.jpg","https://www.moneycontrol.com/news/currency/rupee-breaks-six-day-winning-streak-on-state-banks-dollar-bids-14075721.html","Moneycontrol","https://images.indianexpress.com/2024/12/indian-rupee-us-dollar-1.jpg"],"11-11-12":["https://images.moneycontrol.com/static-mcnews/2023/08/Moody_s-USA-Reuters.jpeg","https://www.moneycontrol.com/news/business/moody-s-raises-india-growth-forecast-to-7-for-2026-and-2027-sees-signs-of-private-capex-revival-14077267.html","Moneycontrol","https://images.indianexpress.com/2026/08/food-market-shopping.jpg"],"11-09-11":["https://i.brecorder.com/primary/2026/11/04080610b68c2c9.webp","https://www.brecorder.com/news/40448118/indian-rupee-breaks-six-day-winning-streak-on-state-banks-dollar-bids","Business Recorder","https://images.indianexpress.com/2022/06/rupee-low-pixabay-1200-1.jpg"],"11-03-14":["https://i.aaj.tv/large/2026/11/03153212ac5be07.webp","https://english.aaj.tv/news/amp/330479152","Aaj News","https://images.indianexpress.com/2026/09/monsoon.jpg"]}
+          ;(async()=>{
+            const b=await chromium.launch({channel:'chrome'})
+            const t=await b.newPage(),home='https://wuyuradi.github.io/daily-focus-news/'
+            await t.route('**/*',r=>{
+              let u=r.request().url()
+              if(u===home)return r.fulfill({contentType:'text/html',body:page})
+              if(r.request().resourceType()==='image'&&!Object.values(opts).some(v=>v[0]===u))return r.abort()
+              return r.continue()
+            })
+            await t.goto(home,{waitUntil:'domcontentloaded'})
+            await t.waitForSelector('#article h3')
+            for(let [k,[src,href]] of Object.entries(opts)){
+              await t.evaluate(k=>show('2026-'+k.slice(0,5)),k)
+              const a=t.locator('[data-archive-photo="'+k+'"]').first()
+              if(!await a.count()){console.log('MISSING',k);continue}
+              await a.evaluate(el=>{el.loading='eager';el.scrollIntoView()})
+              try{await t.waitForFunction(k=>document.querySelector('[data-archive-photo="'+k+'"]').naturalWidth>80,k,{timeout:8500})}catch{}
+              console.log('CHECK',k,await a.evaluate((el,href)=>[el.naturalWidth,el.closest('.photo-line').nextElementSibling.querySelector('a').href===href],href))
+            }
+            await b.close()
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
