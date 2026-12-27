@@ -13,57 +13,35 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: npm install --prefix "$RUNNER_TEMP" playwright-core@1.55.0
-      - name: Decode original images, retry failures with empty cache
-        run: |
-          export NODE_PATH="$RUNNER_TEMP/node_modules"
-          node - <<'JS'
-          const {chromium}=require("playwright-core"),fs=require("fs")
-          const data=JSON.parse(fs.readFileSync("briefs.json")).records
-          const urls=new Map()
-          for(const {date,body} of data){
-            let i=0
-            for(const [,label,u] of body.split('<!-- EN-GB -->')[0].matchAll(/!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)/g)){
-              i++
-              if(!urls.has(u)) urls.set(u,[date,i,label.slice(0,55)])
-            }
-          }
-          const photos=JSON.parse(fs.readFileSync('archive-photos.json'))
-          for(const [key,photo] of Object.entries(photos)){
-            const u=Array.isArray(photo)?photo[0]:photo.url
-            if(typeof u==='string'&&u.startsWith('https://')&&!urls.has(u))urls.set(u,[key,'archive'])
-          }
-          ;(async()=>{
-            const b=await chromium.launch({channel:'chrome',headless:true})
-            let queue=[...urls.keys()]
-            console.log('TOTAL',queue.length)
-            for(let attempt=1;attempt<=2;attempt++){
-              const page=await b.newPage()
-              await page.route('https://wuyuradi.github.io/daily-focus-news/',r=>r.fulfill({contentType:'text/html',body:'<html></html>'}))
-              await page.goto('https://wuyuradi.github.io/daily-focus-news/')
-              const status=new Map()
-              page.on('response',r=>status.set(r.url(),r.status()))
-              page.on('requestfailed',r=>status.set(r.url(),r.failure()?.errorText))
-              const bad=[]
-              await Promise.all(Array.from({length:12},async()=>{
-                while(queue.length){
-                  const u=queue.shift()
-                  const wh=await page.evaluate(u=>new Promise(ok=>{
-                    const im=new Image()
-                    im.referrerPolicy='no-referrer'
-                    const timer=setTimeout(()=>ok([0,0]),18000)
-                    im.onload=()=>{clearTimeout(timer);ok([im.naturalWidth,im.naturalHeight])}
-                    im.onerror=()=>{clearTimeout(timer);ok([0,0])}
-                    im.src=u
-                  }),u)
-                  if(Math.min(...wh)<48){bad.push(u);console.log('RECHECK',attempt,JSON.stringify(urls.get(u)),status.get(u),u.slice(0,155))}
-                }
-              }))
-              await page.close()
-              console.log('FAILED',attempt,bad.length)
-              queue=bad
-              if(!queue.length)break
-            }
-            await b.close()
-          })().catch(e=>{console.error(e);process.exitCode=1})
-          JS
+      - run: pip -q install pillow requests beautifulsoup4
+      - run: |
+          python -u - <<'PY'
+          import requests,concurrent.futures as c,json,io,re,hashlib
+          from PIL import Image
+          from bs4 import BeautifulSoup
+          photos=json.load(open('archive-photos.json'))
+          def check(item):
+           k,v=item
+           try:
+            r=requests.get(v[0],timeout=14)
+            im=Image.open(io.BytesIO(r.content)); im.load()
+            if min(im.size)<50:print('SMALL',k)
+           except Exception as e:print('BAD',k,locals().get('r').status_code if 'r' in locals() else type(e).__name__,v[0][:86])
+          with c.ThreadPoolExecutor(10) as p:list(p.map(check,photos.items()))
+          def inspect(item):
+           k,v=item
+           if 'indianexpress.com' not in v[0]:return
+           try:
+            r=requests.get(v[1],timeout=12)
+            pg=BeautifulSoup(r.content,'html.parser')
+            tags=pg.select('meta[property="og:image"]')
+            print('SOURCE',k,r.status_code,tags[0]['content'] if tags else '-')
+            for u in dict.fromkeys([v[0],*(t['content'] for t in tags),v[0]+'?w=1200',v[0]+'?w=640']):
+             res=requests.get(u,timeout=12)
+             try:
+              im=Image.open(io.BytesIO(res.content));im.load()
+              print('GOOD',k,im.size,u)
+             except:print('ERR',k,res.status_code,res.headers.get('Content-Type'),res.content[:70])
+           except Exception as e:print('FAIL',k,type(e).__name__)
+          with c.ThreadPoolExecutor(4) as p:list(p.map(inspect,photos.items()))
+          PY
