@@ -27,28 +27,19 @@ jobs:
            im=Image.open(io.BytesIO(r.content));im.draft('RGB',(440,300));im.load()
            assert min(im.size)>=100
            return str(imagehash.phash(im)),str(imagehash.dhash(im))
-          def candidate(item):
-           k,url=item
+          import base64
+          def examine(kv):
+           k,u=kv
            try:
-            r=requests.get(url,timeout=12);r.raise_for_status()
-            soup=BeautifulSoup(r.content,'html.parser')
-            tags=soup.select('meta[property="og:image"],meta[name="twitter:image"]')
-            urls=list(dict.fromkeys([up.urljoin(url,t['content']) for t in tags if t.get('content')]))
-            if k=='oct0':urls=[up.urljoin(url,t['src']) for t in soup.select('img[src]') if '/files/' in t['src']][:4]+urls
-            for j,u in enumerate(urls[:4]):
-             try:
-              if any(x in u.lower() for x in ['logo','placeholder','default']):continue
-              a,b=pic(u)
-              print('OPTION',json.dumps([k,j,u,a,b,[(t.get('alt')or'')[:110] for t in soup.select('img') if u.split('?')[0].split('/')[-1] in str(t)][:1],soup.title.get_text(strip=True)[:70]]))
-             except:pass
-           except:pass
-          with c.ThreadPoolExecutor(8) as p:list(p.map(candidate,sources.items()))
-          allu=set(v[0] for v in photos.values())
-          for r in json.load(open('briefs.json'))['records']:allu.update(re.findall(r'!\[[^\]]*\]\((https://[^\s)]+)\)',r['body']))
-          def historical(u):
-           try:return ''.join(pic(u))
-           except:return None
-          with c.ThreadPoolExecutor(10) as p:vals=[v for v in p.map(historical,sorted(allu)) if v]
-          print('COUNT',len(vals),len(allu))
-          for i in range(0,len(vals),40):print('HASHES',','.join(vals[i:i+40]))
+            r=requests.get(u,timeout=12)
+            r.raise_for_status()
+            im=Image.open(io.BytesIO(r.content));im.load()
+            s=im.size
+            a,b=str(imagehash.phash(im)),str(imagehash.dhash(im))
+            im.thumbnail((128,84))
+            out=io.BytesIO();im.convert('RGB').save(out,'JPEG',quality=62)
+            return [k,s,a,b,base64.b64encode(out.getvalue()).decode()]
+           except Exception as e:return [k,str(e)[:50]]
+          with c.ThreadPoolExecutor(6) as p:
+           for data in p.map(examine,json.loads(r'''{"food6":"https://i.aaj.tv/large/2026/11/03153212ac5be07.webp","usd1":"https://images.kitco.com/img/extract_0_0_1279_720,width_1200,enlarge,format_jpeg/icms/a8c61b15-b8e3-48e2-a4b5-09fed9190dc1.webp","usd5":"https://img.etimg.com/thumb/width-1200,height-900,imgsize-222076,resizemode-75,msid-135945560/markets/forex/forex-news/dollar-holds-near-19-month-high-as-data-supports-case-for-us-rate-hikes.jpg","rupee1":"https://img.etimg.com/thumb/width-1200,height-900,imgsize-64176,resizemode-75,msid-136325731/markets/forex/forex-news/rupee-slips-after-rbi-asks-oil-firms-to-partly-tap-market-for-dollars.jpg","usd7":"https://api.emirates247.com/emirates247/uploads/images/2026/11/18/12340.webp","usd6":"https://sana.sy/en/wp-content/uploads/2026/11/Dollar-holds-near-19-month-high-as-Fed-rate-hike-bets-strengthen.jpg","fx0":"https://img.etimg.com/thumb/width-1200,height-900,imgsize-23460,resizemode-75,msid-135678769/markets/forex/indian-rupee-breaks-six-day-winning-streak-on-state-banks-dollar-bids.jpg","rupee3":"https://img.etimg.com/thumb/width-1200,height-900,imgsize-67790,resizemode-75,msid-135604040/markets/forex/indian-rupee-strengthens-past-94/-as-oil-slides-foreign-inflows-return.jpg","moody6":"https://media.fortuneindia.com/fortune-india/2026-09-23/6mu0047f/GDP-growth202609180610272026092013374120260923101353.webp?w=1200&ar=40:21&auto=format,compress&ogImage=true&mode=crop&enlarge=true&overlay=false&overlay_position=bottom&overlay_width=100","poll3":"https://www.devdiscourse.com/img?imageUrl=https://devdiscourse.blob.core.windows.net/imagegallery/11_03_2020_13_37_11_6036339.jpg&width=920&format=jpeg","moody3":"https://images.moneycontrol.com/static-mcnews/2023/08/Moody_s-USA-Reuters.jpeg","moody2":"https://ddindia.co.in/wp-content/uploads/2024/11/GettyImages-2158012724-1.jpg","oct0":"https://www.mofa.go.jp/files/101110379.jpg","oct1a":"https://www.mofa.go.jp/files/101110380.jpg","modi1":"https://newsonair.gov.in/wp-content/uploads/2026/12/modi-1.png","inflows2":"https://bsmedia.business-standard.com/_media/bs/img/article/2026-09/07/full/1788800843-3914.jpg"}''').items()):print('PREVIEW',json.dumps(data))
           PY
