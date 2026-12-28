@@ -94,6 +94,14 @@ body>.top{position:sticky;top:0;z-index:200}
 .rail .research-search input,.rail .research-search button{padding:5px 8px;height:34px}
 .rail .ym{margin:4px 0}.rail .rangeLinks a{padding:4px 0}
 }
+</style><style>
+#dates .days [aria-current=date]{outline:2px solid #b14324;outline-offset:-2px;border-radius:5px;font-weight:750}
+#dates .days button.active[aria-current=date]{outline:none;background:#b14324;color:white}
+#roundup article .column{white-space:pre-line;text-align:start;line-height:1.95}
+@media screen and (min-width:721px) and (max-height:750px){
+.rail .research-search{margin-bottom:6px}.rail .eyebrow{margin:0 0 4px}
+.rail nav a{padding:3px 0;font-size:13px}.rail .days{line-height:20px}
+}
 </style></head><body><header class="top"><div class="top-inner"><div class="brand">每日重点新闻简报</div><div class="langTools"><select id="language" aria-label="语言 / Language" autocomplete="off"><option value="zh-CN" selected>简体中文</option><option value="en-GB">British English</option></select><button class="top-latest" id="latest" type="button">最新一期</button><a class="listen" href="./listen/" target="_blank" rel="noopener"><svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 44 44" fill="none"><rect x="1" y="1" width="42" height="42" rx="14" fill="#102e43" stroke="#478a9c"/><g stroke="#6bf6d2" stroke-width="2.8" stroke-linecap="round"><path d="M8 23V20a14 14 0 0 1 28 0v3M9 21v9m26-9v9m-20-10v7m5-12v16m5-14v11m5-7v4"/></g><path d="M34 32q-2 5-11 5" stroke="#83baff" stroke-width="2.5" stroke-linecap="round"/></svg><span class="chinese">听英语</span><span class="english">Listen</span></a></div></div></header><div class="shell"><aside class="rail"><form id="researchForm" class="research-search"><label for="researchQuery">研究主题</label><input id="researchQuery" type="search" maxlength="120" placeholder="遥感、气溶胶、光伏…" autocomplete="off"><div class="research-actions"><button class="button primary" id="researchSubmit" type="submit">搜索</button><button class="button" id="researchClear" type="button" hidden>清除</button></div><span id="researchStatus" class="research-status" role="status" aria-live="polite"></span></form><p class="eyebrow">阅读导航</p><nav id="nav"></nav><div class="archive-title"><strong>历史简报</strong><span id="total">—</span></div><div id="dates" class="date-list"></div></aside><main><header class="masthead"><div class="date-block"><p class="edition">每日09:00</p><h1 id="dateHeading">正在读取简报</h1><div class="subtitle"><span id="weekday" class="subdate">Europe/London</span></div></div><div class="resources" aria-label="科研数据下载"><a id="dataPortal" target="_blank" rel="noopener noreferrer"></a><div class="deck"></div></div><div class="header-share"><img class="header-qr" id="shareQr" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAzQAAAM0AQAAAABFCVraAAAFg0lEQVR4nO3dTZKrNgAAYURlj2+Q+x8rN4ATkAIE+gEcpuENWfS3ePEMYKp6XGUFCzmMzW8Y2l85TdN4HsZujN0YuzF2Y+zG2I2xG2M3xm6M3Ri7MXZj7MbYjbEbYzfGbozdGLsxdmPsxtiNsRtjN8Zu0LjZberi7462jmOfPzp9gqj378PYjbEbYzfGbozdmFe6dWmwUA4NhhDyH9POfdOE8Pc4hvDZfnc43vB1wNiNsRtjN8ZujN2Yt7qFxfxu/03IdllHD9+ewNcBYzfGbozdGLsxdmP+N92G6c0/XStIlwn+iRvS1lvneUjreRC7MXZj7MbYjbEb89f3zeHg0bj82E3/HabxwhCW333j34exG2M3xm6M3Ri7MW+ND8Z6h66fxgL9umGYxgld/DEcHHEyUvB1wNiNsRtjN8ZujN2YV7oNIVPtOH+0MM9FbLYf548W4obP9yfwdcDYjbEbYzfGbozdmBeuH4wHm8fyn/RZwrhcSUj/nF86mPk6YOzG2I2xG2M3xm7M+9cPZvOvl4fTFYI4STGUtzum+YlDfutCcRODrwPGbozdGLsxdmPsxrw1/yDqttsR5hmIq3lWYljmJKT5B+s1hfRj/gQLXweM3Ri7MXZj7MbYjXll/cQuXghIP8Zd5jf7dJmg23ZOig3VM7t+ItbyQ3/E8zB2Y+zG2I2xG1S+yxcjhWrM0J+tkNgdr5ro+OAB7RNPcoHnYezG2I2xG2M3qLoGkI8FZsXiR6fXD5psazUxwesHd7S3jr7O8zB2Y+zG2I2xG7S7dDBL1w+Kd/t8a58PJqqPIHYXG/x+JqilB/6Q52HsxtiNsRtjNyabnzjPO4wzC4+WQUrzDodpQuI8UzGtpLhX/Na/D2M3xm6M3Ri7MXZjXrl/YdhuRFjf8tehwWe9dSHb+bNsSPcvrMOK8WDM4OuAsRtjN8ZujN0YuzEv3L8wZpMLmvJuhGLCQVNvXaceVJ8q+PnCA9onnuQCz8PYjbEbYzfGbkz5+UK8QpD+3z9eHFhXSMy/pGnYVk1cl0hw/YPntX/gOY94HsZujN0YuzF2g6q7Gr+sYXC0RMLs6MKC9zc+o33oef6L52HsxtiNsRtjN+jo/oX8dsfq1oVZV66qXK2jVO3i/Qt3tLeOvs7zMHZj7MbYjbEbdHRx4Hjrt2sFzdk6CY4P7mlvHn+V52HsxtiNsRtjN+h0BFCtlFRdZxjrBQ9OFmh2fHBPe/P4qzwPYzfGbozdGLtBu+sH+zsUjj9u6MrVk6qPJdadHR/c0948/irPw9iNsRtjN8Zu0PHkw+LtPd+vP3uWvnxUf3uTfx/GbozdGLsxdmPsxrz3/Y3jbsGD40sHXf7+nz9jMXHR8cE97c3jr/I8jN0YuzF2Y+zGZOsf5KserP/EJQ3m1RDTWolDKJdb/qyP1iN2iy3694FaeuAPeR7GbozdGLsxdmOK9ZEq61t+vnUeKXTxnzgWSLsUR/j9Cw9on3iSCzwPYzfGbozdGLsxRbfTjwzWrWHSTOKjIYTd1INh2+Vzcp4/qPU8iN0YuzF2Y+zG2A2q5h/E3+5XUow7n8xEaM6e1PkH97Q3j7/K8zB2Y+zG2I2xG1N8f+OR4msW0vcyjvmG7VE2/6AvP27w78PYjbEbYzfGbozdmFe+3/nIOgMx/87nrj+Zf1BNa8z4OmDsxtiNsRtjN8ZuzFvjg/HKQcN0/0L9KN7EsJvluPB1wNiNsRtjN8ZujN2YV8YHw+7Nfb2Ncb6/MRTf5dz12bWCtPNu4LDwdcDYjbEbYzfGbozdmN/qFi5dMLht8HXA2I2xG2M3xm6M3Ri7MXZj7MbYjbEbYzfGbozdGLsxdmPsxtiNsRtjN8ZujN0YuzF2Y+zG2I35re9n+hdsizUH/UoqGAAAAABJRU5ErkJggg==" width="112" height="112" alt="每日重点新闻简报固定首页二维码，扫码即可阅读"><div class="qr-actions"><a id="downloadQr" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAzQAAAM0AQAAAABFCVraAAAFg0lEQVR4nO3dTZKrNgAAYURlj2+Q+x8rN4ATkAIE+gEcpuENWfS3ePEMYKp6XGUFCzmMzW8Y2l85TdN4HsZujN0YuzF2Y+zG2I2xG2M3xm6M3Ri7MXZj7MbYjbEbYzfGbozdGLsxdmPsxtiNsRtjN8Zu0LjZberi7462jmOfPzp9gqj378PYjbEbYzfGbozdmFe6dWmwUA4NhhDyH9POfdOE8Pc4hvDZfnc43vB1wNiNsRtjN8ZujN2Yt7qFxfxu/03IdllHD9+ewNcBYzfGbozdGLsxdmP+N92G6c0/XStIlwn+iRvS1lvneUjreRC7MXZj7MbYjbEb89f3zeHg0bj82E3/HabxwhCW333j34exG2M3xm6M3Ri7MW+ND8Z6h66fxgL9umGYxgld/DEcHHEyUvB1wNiNsRtjN8ZujN2YV7oNIVPtOH+0MM9FbLYf548W4obP9yfwdcDYjbEbYzfGbozdmBeuH4wHm8fyn/RZwrhcSUj/nF86mPk6YOzG2I2xG2M3xm7M+9cPZvOvl4fTFYI4STGUtzum+YlDfutCcRODrwPGbozdGLsxdmPsxrw1/yDqttsR5hmIq3lWYljmJKT5B+s1hfRj/gQLXweM3Ri7MXZj7MbYjXll/cQuXghIP8Zd5jf7dJmg23ZOig3VM7t+ItbyQ3/E8zB2Y+zG2I2xG1S+yxcjhWrM0J+tkNgdr5ro+OAB7RNPcoHnYezG2I2xG2M3qLoGkI8FZsXiR6fXD5psazUxwesHd7S3jr7O8zB2Y+zG2I2xG7S7dDBL1w+Kd/t8a58PJqqPIHYXG/x+JqilB/6Q52HsxtiNsRtjNyabnzjPO4wzC4+WQUrzDodpQuI8UzGtpLhX/Na/D2M3xm6M3Ri7MXZjXrl/YdhuRFjf8tehwWe9dSHb+bNsSPcvrMOK8WDM4OuAsRtjN8ZujN0YuzEv3L8wZpMLmvJuhGLCQVNvXaceVJ8q+PnCA9onnuQCz8PYjbEbYzfGbkz5+UK8QpD+3z9eHFhXSMy/pGnYVk1cl0hw/YPntX/gOY94HsZujN0YuzF2g6q7Gr+sYXC0RMLs6MKC9zc+o33oef6L52HsxtiNsRtjN+jo/oX8dsfq1oVZV66qXK2jVO3i/Qt3tLeOvs7zMHZj7MbYjbEbdHRx4Hjrt2sFzdk6CY4P7mlvHn+V52HsxtiNsRtjN+h0BFCtlFRdZxjrBQ9OFmh2fHBPe/P4qzwPYzfGbozdGLtBu+sH+zsUjj9u6MrVk6qPJdadHR/c0948/irPw9iNsRtjN8Zu0PHkw+LtPd+vP3uWvnxUf3uTfx/GbozdGLsxdmPsxrz3/Y3jbsGD40sHXf7+nz9jMXHR8cE97c3jr/I8jN0YuzF2Y+zGZOsf5KserP/EJQ3m1RDTWolDKJdb/qyP1iN2iy3694FaeuAPeR7GbozdGLsxdmOK9ZEq61t+vnUeKXTxnzgWSLsUR/j9Cw9on3iSCzwPYzfGbozdGLsxRbfTjwzWrWHSTOKjIYTd1INh2+Vzcp4/qPU8iN0YuzF2Y+zG2A2q5h/E3+5XUow7n8xEaM6e1PkH97Q3j7/K8zB2Y+zG2I2xG1N8f+OR4msW0vcyjvmG7VE2/6AvP27w78PYjbEbYzfGbozdmFe+3/nIOgMx/87nrj+Zf1BNa8z4OmDsxtiNsRtjN8ZuzFvjg/HKQcN0/0L9KN7EsJvluPB1wNiNsRtjN8ZujN2YV8YHw+7Nfb2Ncb6/MRTf5dz12bWCtPNu4LDwdcDYjbEbYzfGbozdmN/qFi5dMLht8HXA2I2xG2M3xm6M3Ri7MXZj7MbYjbEbYzfGbozdGLsxdmPsxtiNsRtjN8ZujN0YuzF2Y+zG2I35re9n+hdsizUH/UoqGAAAAABJRU5ErkJggg==" download="每日重点新闻简报-分享二维码.png">保存</a><button id="copyShareLink" type="button">复制</button></div><span id="shareFeedback" class="sr-only" role="status" aria-live="polite"></span></div></header><nav id="mobileNav" class="mobile-nav"></nav><p id="status" class="status" role="status" aria-live="polite"></p><div id="notice" class="notice" hidden></div><p id="summary" class="summary" hidden></p><section id="results" class="results" hidden aria-label="搜索结果"></section><article id="article" class="article" aria-label="简报正文" hidden></article><footer class="foot">每日重点新闻简报</footer></main></div><script>
 const $=id=>document.getElementById(id);let all=[],active='',requestSeq=0;
 
@@ -388,9 +396,11 @@ function highlights(rows,k,en){
  return chosen;
 }
 
+window.addEventListener('pageshow',e=>{if(e.persisted&&all.length){calendarChoice='';historyList()}});
 const topBar=document.querySelector('body>.top');
 new ResizeObserver(()=>document.documentElement.style.setProperty('--bar',topBar.offsetHeight+'px')).observe(topBar);
-function historyList(d=followLatest?londonClock()[0]:active||all[0]?.date){
+let calendarChoice='';
+function historyList(d=calendarChoice||londonClock()[0]){
  if(!d)return;
  const en=document.documentElement.lang==='en-GB',box=$('dates'),ym=d.slice(0,7),year=d.slice(0,4),today=londonClock()[0],published=all.map(r=>r.date),dates=[...new Set([today,...published])],unique=a=>[...new Set(a)];
  $('total').textContent=all.length+(en?' issues':'期');
@@ -401,9 +411,19 @@ function historyList(d=followLatest?londonClock()[0]:active||all[0]?.date){
  const marker=date===today?' aria-current="date"':'';
  return published.includes(date)?'<button'+marker+style+' aria-label="'+date+'" data-date="'+date+'" class="'+(date===active?'active':'')+'">'+(i+1)+'</button>':'<span'+marker+style+'>'+(i+1)+'</span>';
  }).join('')+'</div>';
- $('goToday').onclick=()=>{historyList(londonClock()[0]);$('latest').click()};const [y,m]=box.querySelectorAll('select');
- y.onchange=()=>historyList(dates.find(x=>x.startsWith(y.value)));
- m.onchange=()=>historyList(dates.find(x=>x.startsWith(year+'-'+m.value)));
+ $('goToday').onclick=()=>{calendarChoice='';historyList();$('latest').click()};const [y,m]=box.querySelectorAll('select');
+ const todayCell=box.querySelector('[aria-current=date]');
+ if(todayCell){
+   todayCell.title=(en?'Today ':'今天 ')+today;
+   if(!calendarChoice)requestAnimationFrame(()=>{
+     const rail=box.closest('.rail');
+     if(!rail.clientHeight||!todayCell.isConnected)return;
+     const delta=todayCell.getBoundingClientRect().bottom-rail.getBoundingClientRect().bottom;
+     if(delta>0)rail.scrollTop+=delta+6;
+   });
+ }
+ y.onchange=()=>historyList(calendarChoice=dates.find(x=>x.startsWith(y.value)));
+ m.onchange=()=>historyList(calendarChoice=dates.find(x=>x.startsWith(year+'-'+m.value)));
 }
 const archiveTitle=document.querySelector('.archive-title');
 archiveTitle.setAttribute('role','button');archiveTitle.tabIndex=0;
@@ -461,7 +481,7 @@ async function show(date){const seq=++requestSeq;active=date;$('status').textCon
  edition=en?.trim()||date>='2026-12-14'?{zh,en,summary:r.summary}:null;
  $('article').innerHTML='';if(edition)displayEdition();else $('article').innerHTML=render(zh);$('article').hidden=false;window.dispatchEvent(new CustomEvent('brief-rendered',{detail:{date:r.date}}));nav();historyList();const u=new URL(location.href);if(date===all[0]?.date)u.searchParams.delete('date');else u.searchParams.set('date',date);u.searchParams.delete('q');history.replaceState(null,'',u);document.title=date+'｜每日重点新闻简报';}catch(e){if(seq!==requestSeq)return;$('dateHeading').textContent=date;$('status').textContent=e.message;$('summary').hidden=true;$('notice').hidden=true;$('nav').innerHTML='';$('mobileNav').innerHTML='';}}
 let followLatest=!new URLSearchParams(location.search).has('date'),refreshing=false;
-$('dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(b){followLatest=false;show(b.dataset.date)}});
+$('dates').addEventListener('click',e=>{const b=e.target.closest('[data-date]');if(b){calendarChoice=b.dataset.date;followLatest=false;show(b.dataset.date)}});
 async function checkRelease(){
  const [day,hour]=londonClock();
  if(!followLatest||document.hidden||refreshing||hour<9||!all.length||all[0].date>=day||active!==all[0].date)return;
@@ -478,7 +498,7 @@ function planRelease(){
 }
 planRelease();document.addEventListener('visibilitychange',checkRelease);
 $('latest').onclick=async()=>{
- followLatest=true;
+ calendarChoice='';followLatest=true;
  const seq=++requestSeq;archivePromise=null;
  try{const result=await api('/api/briefs');if(seq!==requestSeq)return;all=result.briefs;historyList();if(all.length)await show(all[0].date)}
  catch{if(seq===requestSeq)$('status').textContent=document.documentElement.lang==='en-GB'?'Unable to refresh. Please retry.':'刷新失败，请重试'}

@@ -1,0 +1,15 @@
+name: Review audit sandbox
+on:
+  push:
+    branches: [codex/review-audit-1228b]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP" playwright-core@1.55.0
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node qa.cjs
