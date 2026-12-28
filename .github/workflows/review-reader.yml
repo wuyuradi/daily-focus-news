@@ -1,0 +1,61 @@
+name: Review reader QA
+on:
+  push:
+    branches: [codex/review-columns-1228]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: npm install --prefix "$RUNNER_TEMP" playwright-core@1.55.0
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/node_modules"
+          node - <<'JS'
+          const fs=require('fs'),assert=require('assert');
+          (async()=>{
+          const b=await require('playwright-core').chromium.launch({channel:'chrome'}),p=await b.newPage({viewport:{width:1536,height:864}}),home='https://wuyuradi.github.io/daily-focus-news/';
+          p.setDefaultTimeout(5000)
+          p.on('pageerror',e=>console.log('ERROR',e.message))
+          await p.route('**/*',r=>{
+           const u=decodeURIComponent(r.request().url().split('?')[0]);
+           if(u===home)return r.fulfill({contentType:'text/html',path:'index.html'});
+           if(u.startsWith(home)&&/\.(json|js)$/.test(u)&&fs.existsSync(u.slice(home.length)))return r.fulfill({path:u.slice(home.length)});
+           return r.abort()
+          })
+          await p.goto(home)
+          await p.waitForSelector('#dates [aria-current=date]')
+          const pos=()=>p.evaluate(()=>['.top','.rail','main'].map(s=>document.querySelector(s).getBoundingClientRect().top))
+          const start=await pos()
+          await p.mouse.move(1000,500);await p.mouse.wheel(0,1500);await p.waitForTimeout(500)
+          const end=await pos()
+          console.log('CHECK positions',start,end)
+          assert(start[0]===end[0]&&start[1]===end[1]&&start[2]>end[2])
+          await p.selectOption('.ym select:nth-child(2)','10')
+          await p.click('[data-date="2026-10-20"]')
+          await p.waitForSelector('[data-date="2026-10-20"].active')
+          await p.click('#goToday')
+          await p.waitForSelector('#dates [aria-current=date]')
+          await p.setViewportSize({width:375,height:760})
+          let links=new Set()
+          for(const file of fs.readdirSync('reviews')){
+            const data=JSON.parse(fs.readFileSync('reviews/'+file))
+            const k=file.includes(' Q')?'quarter':file.length===15?'week':file.length===12?'month':'year'
+            await p.goto(home+'?review='+k+'&date='+data.through)
+            await p.waitForSelector('.column')
+            assert.equal(await p.locator('.column').count(),5)
+            assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+            for(const h of await p.locator('.citation a:first-child').evaluateAll(aa=>aa.map(a=>a.href)))links.add(h)
+          }
+          console.log('CHECK reviews 15 / dates',links.size)
+          for(const h of links){
+            await p.goto(h)
+            await p.waitForFunction(d=>document.title.startsWith(d)&&!!document.querySelector('#article h2'),new URL(h).searchParams.get('date'))
+          }
+          console.log('CHECK links passed')
+          await b.close()
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
