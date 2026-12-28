@@ -429,6 +429,18 @@ const archiveTitle=document.querySelector('.archive-title');
 archiveTitle.setAttribute('role','button');archiveTitle.tabIndex=0;
 archiveTitle.onclick=()=>{const open=$('dates').offsetHeight>0;$('dates').classList.toggle('expanded',!open);$('dates').classList.toggle('folded',open);archiveTitle.setAttribute('aria-expanded',String(!open))};
 archiveTitle.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();archiveTitle.click()}};
+function priorityGrade(r){
+ const a=r.rank;
+ if(!Array.isArray(a)||a.length!==5||!a.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[30,25,20,15,10][i]))return 0;
+ const [impact,duration,novelty,evidence,test]=a;
+ const total=a.reduce((n,v)=>n+v,0);
+ if(total<80||impact<20||duration<16||novelty<10||evidence<12||test<6)return 0;
+ if(['routine','rumour','duplicate','unsupported'].includes(r.stage))return 0;
+ if(r.stage&&!['provisional','signed','available','operational','replicated','sustained'].includes(r.stage))return 0;
+ if(r.stage&&(!r.basis?.trim?.()||!r.check?.trim?.()))return 0;
+ if(total>=90&&duration>=20&&novelty>=15&&evidence>=13&&['operational','replicated','sustained'].includes(r.stage)&&r.outcome?.trim?.()&&/^https:\/\//.test(r.outcomeUrl||'')&&r.outcomeUrl!==r.url)return 2;
+ return 1;
+}
 async function reviewPage(records,k,d,en){
  followLatest=false;
  const map=new Map(),available=new Set(all.map(b=>b.date));
@@ -457,7 +469,7 @@ async function reviewPage(records,k,d,en){
  if(edition?.sections?.length===5 && rows.some(r=>r.date===edition.through) && edition.sections.every(s=>s.text&&s.refs?.length&&s.refs.every(ref=>rows.some(r=>r.date===ref.date)))){
  const lead=root.querySelector('h1+p');
  lead.textContent=first+' — '+edition.through+' · '+rows.filter(r=>r.date<=edition.through).length+' 期';
- const priority=edition.sections.flatMap(s=>s.refs).filter(r=>Array.isArray(r.angle)&&r.angle.length===2&&Array.isArray(r.rank)&&r.rank.length===5&&r.rank.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[30,25,20,15,10][i])&&r.rank[3]>=12&&/^https:\/\//.test(r.url||'')&&map.get(r.date)?.body.includes(r.title)).map(r=>({...r,points:r.rank.reduce((a,b)=>a+b,0)})).filter(r=>r.points>=80).sort((a,b)=>b.points-a.points||b.rank[3]-a.rank[3]).slice(0,3);
+ const priority=edition.sections.flatMap(s=>s.refs).filter(r=>Array.isArray(r.angle)&&r.angle.length===2&&Array.isArray(r.rank)&&r.rank.length===5&&r.rank.every((v,i)=>Number.isInteger(v)&&v>=0&&v<=[30,25,20,15,10][i])&&priorityGrade(r)>0&&/^https:\/\//.test(r.url||'')&&map.get(r.date)?.body.includes(r.title)).map(r=>({...r,points:r.rank.reduce((a,b)=>a+b,0)})).filter(r=>r.points>=80).sort((a,b)=>b.points-a.points||b.rank[3]-a.rank[3]).slice(0,3);
  if(priority.length)lead.insertAdjacentHTML('afterend','<section class="watchlist"><strong>值得追踪</strong>'+priority.map(r=>'<div><h2><a href="?date='+r.date+'">'+esc(r.angle[0])+'</a></h2><p>'+esc(r.angle[1])+' <a target="_blank" rel="noopener" href="'+esc(r.url)+'">原文 ↗</a></p></div>').join('')+'</section>');
  root.querySelectorAll('article').forEach(a=>a.remove());
  root.insertAdjacentHTML('beforeend',edition.sections.map((s,i)=>'<article><h2>'+cats[i]+'</h2><p class="column">'+esc(s.text)+'</p>'+s.refs.map(ref=>'<span class="citation"><a href="?date='+ref.date+'">'+ref.date+' · '+esc(ref.title)+' ↗</a>'+(ref.url&&/^https:\/\//.test(ref.url)?'　<a target="_blank" rel="noopener" href="'+esc(ref.url)+'">报道原文 ↗</a>':'')+'</span>').join('')+'</article>').join(''));
