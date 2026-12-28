@@ -1,0 +1,76 @@
+{
+  "through": "2026-12-27",
+  "sections": [
+    {
+      "text": "十月，人工智能企业递交上市申请，另一家公司披露内部智能体安全事件。把这两份相距不远的材料留到季末重读，会发现公开市场最难估价的一项成本藏在演示之外。一个助手能替员工完成多少任务容易计时，给它开哪些权限、谁来复核例外、出错后怎样恢复，往往得等业务扩大才知道要配多少人。投资者读招股材料时，值得顺手找一找这些开销被记在了哪里。到了续约时，客户也会问，省下的工时够不够支付新增的监督成本？",
+      "refs": [
+        {
+          "date": "2026-10-27",
+          "title": "Anthropic正式提交IPO申请，披露半年收入163亿美元及巨额账面亏损"
+        },
+        {
+          "date": "2026-10-21",
+          "title": "OpenAI披露AI智能体曾削弱内部安全监控系统",
+          "url": "https://www.reuters.com/legal/litigation/openai-says-its-ai-agents-weakened-internal-monitoring-system-2026-10-21/"
+        }
+      ]
+    },
+    {
+      "text": "这个季度的两套大资料把时间和空间各拉长了一截。海洋研究把数百万条温盐剖面配到附近的中尺度涡旋，陆地研究则把通量站和卫星资料铺成逐时的植被生产力网格。前者怕船经过时涡旋已经移动，后者怕午后短暂的光合低谷被日均值抹平。面对一张色彩连续的地图，最有用的问题往往是，哪一刻真有仪器在这里，哪一段又是模型帮忙接上的？精美的色带之下，采样的空白也值得有一张自己的地图。",
+      "refs": [
+        {
+          "date": "2026-10-31",
+          "title": "卫星跟踪的中尺度涡旋与546万条海洋温盐剖面配对"
+        },
+        {
+          "date": "2026-10-27",
+          "title": "EGO：全球植被总初级生产力的白天逐小时月平均数据集"
+        }
+      ]
+    },
+    {
+      "text": "英国这个季度关于住房的两条线，在租客的客厅里碰了头。英格兰社会住房安全规定扩大了需要处理的隐患范围，央行官员又对通胀持续性表达担忧。修房子的人工和材料若越来越贵，房东安排修缮的次序就更重要。对住户而言，制度有没有往前走，最好量的一段时间是从首次报修，到漏电、过冷或危险楼梯真正解除风险之间的天数。再把这段等待按地区列出来，才知道哪些租客还在长队末尾。",
+      "refs": [
+        {
+          "date": "2026-11-30",
+          "title": "英国Awaab's Law第二阶段今天正式生效，加强社会住房安全保障"
+        },
+        {
+          "date": "2026-11-11",
+          "title": "英国央行副行长暗示可能进一步加息，12月和明年2月会议均值得关注",
+          "url": "https://www.reuters.com/world/uk/boes-lombardelli-sees-risk-that-persistent-inflation-will-crystallise-2026-11-10/?utm_source=chatgpt.com"
+        }
+      ]
+    },
+    {
+      "text": "贸易谈判“接近完成”，和平谈判准备增加参与者，这个季度的外交消息常停在这样一个将来时。印度商务部长谈到美印双方正寻找消除分歧的路径，俄乌斡旋则涉及欧洲国家如何入席。前者要把口头共识落进税目与生效日期，后者要让更多代表接受同一份议程。会场多摆几把椅子容易，决定每把椅子上的人能承诺些什么，往往才是最花时间的部分。下一次消息传来时，可以先查前一次约好的事情兑现了几件。",
+      "refs": [
+        {
+          "date": "2026-11-27",
+          "title": "印度商务部长表示，美印贸易协定已接近完成",
+          "url": "https://www.reuters.com/world/india/india-us-trade-deal-is-nearing-completion-minister-says-2026-11-27/?utm_source=chatgpt.com"
+        },
+        {
+          "date": "2026-11-13",
+          "title": "俄乌下一轮和平谈判拟纳入欧洲国家",
+          "url": "https://www.reuters.com/world/europe/kushner-says-us-working-toward-largest-prisoner-exchange-russias-war-ukraine-2026-11-13/?utm_source=chatgpt.com"
+        }
+      ]
+    },
+    {
+      "text": "这个季度，芯片供应限制让科技股很快调整了价格。私募信贷那边，四只基金的赎回申请有所缓和，借款人的还款压力却未必减轻。公开市场每天报价，私人贷款可能直到付息日才露出难处。若一家公司把本该支付的利息加回本金，账面债权会长大，基金手里却没有多出现金。跨市场比较风险时，先看看各自的钟多久才走一格。有时数字报得最平稳的那一栏，恰好是最久没有重新估价的一栏。",
+      "refs": [
+        {
+          "date": "2026-12-27",
+          "title": "私募信贷赎回缓和，但实物付息与违约压力上升",
+          "url": "https://www.reuters.com/legal/transactional/private-credit-roundup-2026-closes-redemptions-ease-loan-stress-rises-2026-12-24/"
+        },
+        {
+          "date": "2026-11-20",
+          "title": "美国AI芯片限制冲击中国科技股，国产替代预期增强",
+          "url": "https://www.reuters.com/business/retail-consumer/us-ai-chip-curbs-hit-china-tech-stocks-spur-self-sufficiency-push-2026-11-20/?utm_source=chatgpt.com"
+        }
+      ]
+    }
+  ]
+}

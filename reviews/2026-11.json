@@ -1,0 +1,77 @@
+{
+  "through": "2026-11-30",
+  "sections": [
+    {
+      "text": "十一月，一场关于模型训练的版权诉讼把服务器的地理位置推上前台。与此同时，美国国会披露的芯片出口许可又把算力的去向摆上桌面。两条新闻放一起，云端忽然变得很有地理感。作品在哪里被复制、设备获准送到哪里、最后由谁使用，可能分属三个地方。企业画系统架构图时，恐怕还得备一张司法辖区地图。其中最难补的那一栏，或许是几年前收集训练材料时，作者同意作品用到什么范围。",
+      "refs": [
+        {
+          "date": "2026-11-30",
+          "title": "OpenAI要求印度法院裁定境外AI训练不适用印度版权法",
+          "url": "https://www.reuters.com/world/openai-asks-indian-court-rule-copyright-law-cannot-cover-overseas-ai-training-2026-11-30/?utm_source=chatgpt.com"
+        },
+        {
+          "date": "2026-11-20",
+          "title": "美国国会披露近88万枚先进AI芯片的对华出口许可",
+          "url": "https://www.reuters.com/world/license-information-ai-chips-sent-china-released-by-us-house-committee-2026-11-19/?utm_source=chatgpt.com"
+        }
+      ]
+    },
+    {
+      "text": "给墨西哥的水泵装上电表，就能算清抽取地下水排了多少碳吗？水带到地表的溶解碳也可能逸出。再看本月有关空气干燥限制植被蒸腾的研究，便会发现农田里水和碳总是结伴出现。评估一套灌溉方案，既要问作物在炎热午后还蒸腾多少，也得问水来自多深的地下、抽上来后又释放了什么。如果只把抽水电源换成光伏，电表那头的排放降了，水里带上来的那一部分仍需单独核算。",
+      "refs": [
+        {
+          "date": "2026-11-30",
+          "title": "墨西哥地下水开采的碳排放还包括溶解碳逸出"
+        },
+        {
+          "date": "2026-11-19",
+          "title": "大气干燥限制植被蒸腾，使冠层升温快于空气"
+        }
+      ]
+    },
+    {
+      "text": "英国关于年轻人的两场讨论，隔着十来年的人生距离。一端是小学毕业前要不要评估倾听和表达，另一端是如何让二十五岁以下的青年获得就业支持。面试桌上，能把问题听明白、再说清自己需要什么帮助，确实很有用。学校若真想练这项本领，可以让孩子复述同伴的意见再提出异议。会听别人说完，远比背熟一段自我介绍难考。至于就业支持能否奏效，还得听一听申请者自己说，拦住他的是技能、健康，还是通勤。",
+      "refs": [
+        {
+          "date": "2026-11-30",
+          "title": "英格兰拟将口语与听力能力纳入Year 6评估",
+          "url": "https://www.theguardian.com/education/2026/nov/29/oracy-year-6-tests-national-curriculum-school-england?utm_source=chatgpt.com"
+        },
+        {
+          "date": "2026-11-13",
+          "title": "英国考虑改革25岁以下青年福利，增加就业培训投入",
+          "url": "https://www.reuters.com/markets/europe/britain-eyes-welfare-cuts-tackle-surge-youth-unemployment-2026-11-13/?utm_source=chatgpt.com"
+        }
+      ]
+    },
+    {
+      "text": "这个月有两份外交文字值得用铅笔读。八国外长呼吁巴勒斯坦方面在明年第一季度举行选举，美中俄领导人的宣言则谈到降低核风险。前者给出日历，后者划出各方愿意共同承认的底线。接下来不妨分别在页边留两个空格，一个等选举组织方公布程序，一个等后续会谈敲定人员和议程。联合声明写得整齐，落实往往要靠许多不起眼的工作会议。说到底，外交进展有时藏在一张看起来很枯燥的名单里，谁愿意坐下来，谁还没来。",
+      "refs": [
+        {
+          "date": "2026-11-30",
+          "title": "英国、加拿大、澳大利亚等八国呼吁巴勒斯坦举行选举",
+          "url": "https://www.reuters.com/world/asia-pacific/eight-countries-urge-palestinian-authority-hold-elections-by-early-2027-2026-11-28/?utm_source=chatgpt.com"
+        },
+        {
+          "date": "2026-11-20",
+          "title": "美中俄三方发表和平宣言，但未达成实质军控协议",
+          "url": "https://www.reuters.com/world/china/trumps-historic-meeting-with-xi-putin-headlines-asia-trip-2026-11-18/?utm_source=chatgpt.com"
+        }
+      ]
+    },
+    {
+      "text": "中国制造业采购经理指数回升到四十九点四，印度公布的十月商品贸易逆差则扩大到近四百亿美元。一个容易被读成复苏，另一个容易被读成疲软。仔细看，前者仍在五十以下，后者还要看进口的是机器、燃料还是消费品。要判断亚洲工厂接下来忙不忙，我更想把新出口订单和生产设备进口摆到一起，看看经理们的预期有没有变成实际采购。还要等这些机器真正运进车间，才能区分眼下的补库存和一轮更持久的扩产。",
+      "refs": [
+        {
+          "date": "2026-11-30",
+          "title": "中国11月制造业PMI回升至49.4，需求恢复仍然偏弱"
+        },
+        {
+          "date": "2026-11-13",
+          "title": "印度10月商品贸易逆差扩大至398.8亿美元",
+          "url": "https://www.reuters.com/world/india/indias-october-merchandise-trade-deficit-rose-one-year-high-3988-billion-2026-11-13/?utm_source=chatgpt.com"
+        }
+      ]
+    }
+  ]
+}
