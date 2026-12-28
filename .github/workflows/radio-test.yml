@@ -2,7 +2,7 @@ name: Radio delivery test
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/radio-test.yml', 'listen/audit.py', 'listen/speech_check.py']
+    paths:\n      - '.github/workflows/radio-test.yml'\n      - 'listen/audit.py'\n      - 'listen/speech_check.py'\n      - 'briefs.json'\n      - 'listen/voices.json'
 permissions:
   contents: read
 jobs:
