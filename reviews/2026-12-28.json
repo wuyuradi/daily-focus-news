@@ -1,0 +1,80 @@
+{
+  "through": "2026-12-28",
+  "sections": [
+    {
+      "text": "本周从银行假日开场，人工智能最值得看的不是又多了多少参数，而是责任开始被写进制度。中国人工智能法草案进入全国人大常委会初审，分级分类监管、基础模型义务和跨境执行都将从原则变成可争论的条文。与此同时，DeepMind为Gemini增加密码分析防护，三星供应链证书被盗、新加坡追查服务器转运，恰好从安全、凭据和硬件三个侧面说明：模型能力越强，治理越不能只盯聊天窗口。真正的检验，是企业能否说明拦了什么、漏了什么，以及用户如何申诉。",
+      "refs": [
+        {
+          "date": "2026-12-28",
+          "title": "中国人工智能法草案提交全国人大常委会初审",
+          "url": "https://www.reuters.com/technology/china-submits-draft-ai-bill-top-legislature-first-review-xinhua-reports-2026-12-28/"
+        },
+        {
+          "date": "2026-12-28",
+          "title": "Google DeepMind为Gemini增加密码分析专门防护",
+          "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
+        }
+      ]
+    },
+    {
+      "text": "遥感与能源气象的五篇论文像一组尺度练习。成像光谱把绿植被、枯落物和土壤的比例同84个样地、航空与卫星观测对齐；AlphaEarth在本地作物制图略逊，却在热量条件差异扩大后表现出更稳的迁移。两项太阳能研究分别处理缺测和爬坡事件，一项风电研究拆开时域扰动与频域周期。共同进展不是“一个模型包打天下”，而是更明确地回答何时会失效。下一步应优先公布跨站点、跨季节和极端天气下的误差，而非只比较平均分。",
+      "refs": [
+        {
+          "date": "2026-12-28",
+          "title": "成像光谱解混同时反演绿植被、枯落物与土壤比例",
+          "url": "https://doi.org/10.1016/j.rse.2026.115681"
+        },
+        {
+          "date": "2026-12-28",
+          "title": "AlphaEarth作物制图在本地精度与跨区迁移之间存在权衡",
+          "url": "https://doi.org/10.1016/j.rse.2026.115694"
+        }
+      ]
+    },
+    {
+      "text": "英国生活的关键词是“替代安排”。节礼日补休让银行、药房和地方服务继续使用假日时刻，伯明翰New Street没有列车，Waterloo线路又因桥梁和轨道工程缩减，Twickenham赛事把客流压力再推高一层。北部沿岸大风与苏格兰高地阵雪，则让纸面上的接驳方案多了天气变量。对居民最实用的动作不是记住所有封闭清单，而是出门前同时核对运营商、National Rail和逐小时预报，并给无障碍换乘、末班接驳和NHS 111分流留出余量。",
+      "refs": [
+        {
+          "date": "2026-12-28",
+          "title": "Birmingham New Street银行假日周一仍无列车",
+          "url": "https://www.networkrail.co.uk/our-work/our-routes/central/birmingham-new-street-christmas-engineering-work"
+        },
+        {
+          "date": "2026-12-28",
+          "title": "英国北部沿岸大风，苏格兰高地阵雪",
+          "url": "https://weather.metoffice.gov.uk/forecast/uk"
+        }
+      ]
+    },
+    {
+      "text": "国际局势今天呈现两种相反的政治节奏。一边是苏丹召回驻埃塞俄比亚大使、吉达输电设施遇袭和塔伊兹市场伤亡，消息来源高度对立，任何归因都必须等待残骸、弹道或独立现场证据。另一边，塞尔维亚初步计票和马来西亚国王确认现政府续任，把传闻重新放回正式程序。新闻判断的关键不只是“谁说了什么”，还要分清声明、初步结果与已经生效的决定。越是冲突现场，越应把伤亡事实和责任归属拆开书写。",
+      "refs": [
+        {
+          "date": "2026-12-28",
+          "title": "马来西亚国王确认现政府继续履职",
+          "url": "https://www.reuters.com/world/asia-pacific/malaysias-anwar-meet-king-amid-political-crisis-2026-12-28/"
+        },
+        {
+          "date": "2026-12-28",
+          "title": "塔伊兹市场袭击至少18死，交战双方互相归责",
+          "url": "https://www.reuters.com/world/middle-east/eleven-killed-saudi-strike-yemen-houthi-run-tv-reports-2026-12-27/"
+        }
+      ]
+    },
+    {
+      "text": "市场在年末流动性偏薄时，往往把外交和政策信号放大。美伊直接谈判的希望令布伦特油价回落，美国芯片出口限制前景拖累亚洲科技股，弱日元继续进入日本央行的通胀讨论，欧元则走向2015年以来最差年度表现。印度卢比和国债看似平稳，却仍受油价牵动。这些行情不能简单归结为风险偏好上升或下降：能源进口国、芯片出口商和不同币种资产面对的是三套传导链。投资者应同时看价格变动、成交量与政策落地时间。",
+      "refs": [
+        {
+          "date": "2026-12-28",
+          "title": "美伊直接谈判希望令布伦特油价回落",
+          "url": "https://www.reuters.com/business/energy/oil-falls-us-push-direct-talks-with-iran-reduces-middle-east-tensions-2026-12-28/"
+        },
+        {
+          "date": "2026-12-28",
+          "title": "日本央行讨论弱日元向通胀传导",
+          "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/index.htm"
+        }
+      ]
+    }
+  ]
+}
