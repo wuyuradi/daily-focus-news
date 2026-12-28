@@ -1,14 +1,16 @@
-name: Editorial calibration
+name: Review audit sandbox
 on:
   push:
     branches: [codex/impact-test-1228]
 permissions:
   contents: read
 jobs:
-  verify:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: node qa.cjs
+      - run: npm install --prefix "$RUNNER_TEMP" playwright-core@1.55.0
+      - run: NODE_PATH="$RUNNER_TEMP/node_modules" node browser.cjs

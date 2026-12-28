@@ -1,7 +1,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const html=fs.readFileSync('index.html','utf8');
 const grade=Function('return '+html.slice(html.indexOf('function priorityGrade('),html.indexOf('async function reviewPage(')))();
-assert.ok(html.includes('priorityGrade(r)>0'));
+assert.ok(html.includes('priorityGrade(r,edition.through)>0'));
 const a=JSON.parse(fs.readFileSync('briefs.json')).records;
 const recorded=['2026-12-28','2026-12','2026 Q4','2026'].flatMap(k=>JSON.parse(fs.readFileSync('reviews/'+k+'.json')).sections.flatMap(s=>s.refs));
 const extra=[{"date":"2026-12-27","title":"北英格兰铁路故障与工程叠加，运营方建议避免出行","stage":"routine","rank":[12,2,1,14,5]},{"date":"2026-12-21","title":"中国贷款市场报价利率连续第19个月不变","stage":"routine","rank":[24,9,1,15,7]},{"date":"2026-11-29","title":"美国黑色星期五网络消费创纪录，同比增长11%","stage":"routine","rank":[15,5,4,13,6]},{"date":"2026-11-25","title":"戴尔季度营收创纪录，再次上调AI服务器收入预测","stage":"routine","rank":[18,10,4,12,7]},{"date":"2026-11-12","title":"欧洲STOXX 600指数创历史新高","stage":"routine","rank":[12,3,2,12,4]},{"date":"2026-11-24","title":"中英教育峰会今日在北京举行，为九年来首次","stage":"routine","rank":[18,9,5,13,6]},{"date":"2026-11-24","title":"所罗门群岛据报拟以澳大利亚安全协议替代对华安全协议","stage":"provisional","rank":[24,18,11,8,6]},{"date":"2026-12-03","title":"美印贸易谈判取得新进展，印度政府称会谈具有积极成果","stage":"routine","rank":[21,12,4,12,5]},{"date":"2026-12-15","title":"美印阶段性贸易协议获领导人认可，仍待正式签署","stage":"provisional","rank":[26,20,12,12,8]},{"date":"2026-11-26","title":"中英正式签署九大领域教育合作协议，设立三个专项工作组","stage":"signed","rank":[23,21,12,14,8]},{"date":"2026-11-25","title":"澳大利亚与所罗门群岛正式签署全面安全合作条约","stage":"signed","rank":[26,23,15,14,8]},{"date":"2026-12-13","title":"Landsat全球按需蒸散发产品覆盖1982年以来的无云过境时次","stage":"available","rank":[25,23,15,14,9]},{"date":"2026-12-13","title":"全球叶片光谱与光合功能性状配对数据库","stage":"available","rank":[21,20,12,14,8]},{"date":"2026-12-11","title":"融合ERA5-Land与SMAP的全球逐日表层土壤湿度产品","stage":"available","rank":[25,22,15,14,8]},{"date":"2026-12-09","title":"基于SMOS亮温的全球土壤湿度与植被光学厚度长期数据集","stage":"available","rank":[21,20,13,13,7]},{"date":"2026-11-04","title":"GloSVeT：全球表层土壤与植被组分温度逐月数据集","stage":"available","rank":[23,21,15,14,8]},{"date":"2026-10-24","title":"哥白尼全球300米实际蒸散发产品及其验证","stage":"operational","rank":[27,23,16,14,9]}];
@@ -10,7 +10,7 @@ const sample=extra.map(r=>({...r,basis:r.title,check:'test fixture'}));
 for(const r of [...recorded,...sample])assert(a.find(x=>x.date===r.date)?.body.includes(r.title),r.title);
 assert(!sample.some(x=>recorded.some(y=>x.title===y.title)));
 assert(recorded.filter(r=>r.angle).every(r=>grade(r)===1));
-const summary=rows=>[rows.length,rows.filter(old).length,rows.filter(grade).length,rows.filter(r=>grade(r)===2).length];
+const summary=rows=>[rows.length,rows.filter(old).length,rows.filter(r=>grade(r)).length,rows.filter(r=>grade(r)===2).length];
 console.log('CHECK recorded n old new candidate',summary(recorded));
 console.log('CHECK additional',summary(sample));
 const low=sample.filter(r=>r.stage==='routine');
@@ -30,3 +30,5 @@ assert.equal(grade({...x,outcome:'mock',outcomeUrl:'https://example.org/a',url:'
 assert.equal(grade({...x,outcome:'mock',outcomeUrl:'https://example.org/b',url:'https://example.org/a'}),2);
 for(const rank of [[30,5,20,15,10],[30,25,19,11,10],[30,25,20,15,1],[19,25,20,15,10],[30,25,5,15,10]])assert.equal(grade({...x,rank}),0);
 console.log('CHECK gates passed');
+assert.equal(grade(recorded.find(r=>r.angle),'2026-12-29'),0);
+assert.equal(grade(recorded.find(r=>r.angle),'2026-12-28'),1);
