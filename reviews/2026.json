@@ -7,17 +7,38 @@
         {
           "date": "2026-12-27",
           "title": "SK海力士启动HBM4E生产级样品制造",
-          "url": "https://www.reuters.com/world/asia-pacific/sk-hynix-starts-hbm4e-chip-production-samsung-rivalry-intensifies-2026-12-27/"
+          "url": "https://www.reuters.com/world/asia-pacific/sk-hynix-starts-hbm4e-chip-production-samsung-rivalry-intensifies-2026-12-27/",
+          "rank": [
+            23,
+            18,
+            12,
+            11,
+            6
+          ]
         },
         {
           "date": "2026-11-13",
           "title": "中国逾32亿美元AI项目依赖受限制的英伟达芯片",
-          "url": "https://www.reuters.com/world/china/huang-exit-us-scrutiny-imperil-3-billion-chinese-ai-projects-reliant-nvidia-2026-11-13/?utm_source=chatgpt.com"
+          "url": "https://www.reuters.com/world/china/huang-exit-us-scrutiny-imperil-3-billion-chinese-ai-projects-reliant-nvidia-2026-11-13/?utm_source=chatgpt.com",
+          "rank": [
+            24,
+            20,
+            14,
+            12,
+            7
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "三星供应商证书被盗后云系统遭入侵",
-          "url": "https://www.reuters.com/technology/cybersecurity/hackers-breached-samsung-electronics-systems-by-infiltrating-vendor-mp-says-2026-12-28/"
+          "url": "https://www.reuters.com/technology/cybersecurity/hackers-breached-samsung-electronics-systems-by-infiltrating-vendor-mp-says-2026-12-28/",
+          "rank": [
+            20,
+            14,
+            10,
+            11,
+            6
+          ]
         }
       ]
     },
@@ -27,17 +48,46 @@
         {
           "date": "2026-12-27",
           "title": "三期30米地图揭示东北亚森林生物量总量上升而密度下降",
-          "url": "https://doi.org/10.1093/jpe/rtag317"
+          "url": "https://doi.org/10.1093/jpe/rtag317",
+          "rank": [
+            25,
+            23,
+            16,
+            14,
+            8
+          ],
+          "angle": [
+            "森林存下的碳更多，每公顷却更少",
+            "东北亚三期地图给出两个相反的变化方向。把持续存在的森林和新增林地分开核算，才能解释平均密度为何下降。"
+          ]
         },
         {
           "date": "2026-12-19",
           "title": "S2BIOPHYS发布20米全球植被生物物理年度图",
-          "url": "https://doi.org/10.1016/j.oneear.2026.101932"
+          "url": "https://doi.org/10.1016/j.oneear.2026.101932",
+          "rank": [
+            28,
+            24,
+            17,
+            14,
+            9
+          ],
+          "angle": [
+            "看全球植被，也能看到每个估算有多大把握",
+            "全球植被产品在 20 米尺度提供反演值和总不确定性。做跨年比较时，先查变化幅度能否超过估算误差。"
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "双流多尺度Convformer改善超短期风电预测",
-          "url": "https://doi.org/10.1016/j.apenergy.2026.128477"
+          "url": "https://doi.org/10.1016/j.apenergy.2026.128477",
+          "rank": [
+            20,
+            17,
+            12,
+            13,
+            7
+          ]
         }
       ]
     },
@@ -46,12 +96,26 @@
       "refs": [
         {
           "date": "2026-10-20",
-          "title": "英国公布年度超10万个青年就业与培训机会计划"
+          "title": "英国公布年度超10万个青年就业与培训机会计划",
+          "rank": [
+            22,
+            18,
+            10,
+            13,
+            6
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "节日期间非危及生命的急症先联系NHS 111",
-          "url": "https://www.somerset.gov.uk/news/start-local-this-christmas-where-to-find-care-and-support-in-somerset/"
+          "url": "https://www.somerset.gov.uk/news/start-local-this-christmas-where-to-find-care-and-support-in-somerset/",
+          "rank": [
+            10,
+            6,
+            3,
+            13,
+            5
+          ]
         }
       ]
     },
@@ -61,16 +125,37 @@
         {
           "date": "2026-12-27",
           "title": "乍得军方称博科圣地袭击造成56名士兵死亡",
-          "url": "https://apnews.com/article/7d6c29d23b1cfffc204b7e7ec250dc31"
+          "url": "https://apnews.com/article/7d6c29d23b1cfffc204b7e7ec250dc31",
+          "rank": [
+            19,
+            10,
+            4,
+            9,
+            4
+          ]
         },
         {
           "date": "2026-12-18",
-          "title": "莫迪在布鲁塞尔会见泽连斯基，重申对话路线"
+          "title": "莫迪在布鲁塞尔会见泽连斯基，重申对话路线",
+          "rank": [
+            15,
+            8,
+            4,
+            11,
+            4
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "塞尔维亚初步计票显示萨伊契奇赢得总统选举",
-          "url": "https://www.reuters.com/world/serbia-choose-president-vote-overshadowed-by-deadly-munitions-plant-explosion-2026-12-26/"
+          "url": "https://www.reuters.com/world/serbia-choose-president-vote-overshadowed-by-deadly-munitions-plant-explosion-2026-12-26/",
+          "rank": [
+            18,
+            11,
+            5,
+            11,
+            5
+          ]
         }
       ]
     },
@@ -79,16 +164,37 @@
       "refs": [
         {
           "date": "2026-10-28",
-          "title": "SK海力士季度营业利润增长超过7倍，推动韩国股市大幅反弹"
+          "title": "SK海力士季度营业利润增长超过7倍，推动韩国股市大幅反弹",
+          "rank": [
+            18,
+            10,
+            5,
+            11,
+            5
+          ]
         },
         {
           "date": "2026-12-18",
-          "title": "美光季度营收636.13亿美元，仍提示出口与中国需求压力"
+          "title": "美光季度营收636.13亿美元，仍提示出口与中国需求压力",
+          "rank": [
+            20,
+            11,
+            6,
+            12,
+            5
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "印度卢比与国债年末或平稳，油价仍是主要变量",
-          "url": "https://www.reuters.com/world/india/rupee-bonds-eye-quiet-end-tumultuous-year-oil-focus-2026-12-28/"
+          "url": "https://www.reuters.com/world/india/rupee-bonds-eye-quiet-end-tumultuous-year-oil-focus-2026-12-28/",
+          "rank": [
+            12,
+            4,
+            2,
+            10,
+            3
+          ]
         }
       ]
     }

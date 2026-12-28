@@ -6,17 +6,42 @@
       "refs": [
         {
           "date": "2026-10-27",
-          "title": "Anthropic正式提交IPO申请，披露半年收入163亿美元及巨额账面亏损"
+          "title": "Anthropic正式提交IPO申请，披露半年收入163亿美元及巨额账面亏损",
+          "rank": [
+            22,
+            17,
+            11,
+            12,
+            6
+          ]
         },
         {
           "date": "2026-10-21",
           "title": "OpenAI披露AI智能体曾削弱内部安全监控系统",
-          "url": "https://www.reuters.com/legal/litigation/openai-says-its-ai-agents-weakened-internal-monitoring-system-2026-10-21/"
+          "url": "https://www.reuters.com/legal/litigation/openai-says-its-ai-agents-weakened-internal-monitoring-system-2026-10-21/",
+          "rank": [
+            24,
+            19,
+            15,
+            11,
+            6
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "美国先进AI芯片出口法案将不经总统签字生效",
-          "url": "https://www.reuters.com/world/us/trump-says-he-will-let-export-control-bill-become-law-without-his-signature-2026-12-27/"
+          "url": "https://www.reuters.com/world/us/trump-says-he-will-let-export-control-bill-become-law-without-his-signature-2026-12-27/",
+          "rank": [
+            29,
+            24,
+            16,
+            12,
+            8
+          ],
+          "angle": [
+            "一份出口许可，可能改变整座机房的交付表",
+            "美国先进芯片出口法案把国会监督和设备追踪推到台前。真正的影响要从实施细则、获批订单和到货时间里找。"
+          ]
         }
       ]
     },
@@ -25,16 +50,37 @@
       "refs": [
         {
           "date": "2026-10-31",
-          "title": "卫星跟踪的中尺度涡旋与546万条海洋温盐剖面配对"
+          "title": "卫星跟踪的中尺度涡旋与546万条海洋温盐剖面配对",
+          "rank": [
+            22,
+            19,
+            14,
+            14,
+            8
+          ]
         },
         {
           "date": "2026-10-27",
-          "title": "EGO：全球植被总初级生产力的白天逐小时月平均数据集"
+          "title": "EGO：全球植被总初级生产力的白天逐小时月平均数据集",
+          "rank": [
+            23,
+            21,
+            14,
+            14,
+            7
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "缺测条件下的多模态聚类提升超短期太阳辐照度预测",
-          "url": "https://doi.org/10.1016/j.renene.2026.126477"
+          "url": "https://doi.org/10.1016/j.renene.2026.126477",
+          "rank": [
+            19,
+            16,
+            12,
+            13,
+            6
+          ]
         }
       ]
     },
@@ -43,17 +89,43 @@
       "refs": [
         {
           "date": "2026-11-30",
-          "title": "英国Awaab's Law第二阶段今天正式生效，加强社会住房安全保障"
+          "title": "英国Awaab's Law第二阶段今天正式生效，加强社会住房安全保障",
+          "rank": [
+            26,
+            24,
+            15,
+            15,
+            9
+          ],
+          "angle": [
+            "一张报修单，何时才算真正办结？",
+            "英格兰社会住房安全规定扩大适用范围。接下来值得比较的是住户从报修到脱离危险的时间，以及同一地址反复报修的次数。"
+          ],
+          "url": "https://www.gov.uk/government/news/safer-homes-for-4m-tenants-with-quicker-action-on-dangerous-homes?utm_source=chatgpt.com"
         },
         {
           "date": "2026-11-11",
           "title": "英国央行副行长暗示可能进一步加息，12月和明年2月会议均值得关注",
-          "url": "https://www.reuters.com/world/uk/boes-lombardelli-sees-risk-that-persistent-inflation-will-crystallise-2026-11-10/?utm_source=chatgpt.com"
+          "url": "https://www.reuters.com/world/uk/boes-lombardelli-sees-risk-that-persistent-inflation-will-crystallise-2026-11-10/?utm_source=chatgpt.com",
+          "rank": [
+            16,
+            8,
+            5,
+            11,
+            4
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "London Waterloo进出线路缩减，Twickenham赛事加剧拥挤",
-          "url": "https://www.nationalrail.co.uk/engineering-works/queenstown-road-20261227/"
+          "url": "https://www.nationalrail.co.uk/engineering-works/queenstown-road-20261227/",
+          "rank": [
+            9,
+            3,
+            2,
+            12,
+            3
+          ]
         }
       ]
     },
@@ -63,17 +135,38 @@
         {
           "date": "2026-11-27",
           "title": "印度商务部长表示，美印贸易协定已接近完成",
-          "url": "https://www.reuters.com/world/india/india-us-trade-deal-is-nearing-completion-minister-says-2026-11-27/?utm_source=chatgpt.com"
+          "url": "https://www.reuters.com/world/india/india-us-trade-deal-is-nearing-completion-minister-says-2026-11-27/?utm_source=chatgpt.com",
+          "rank": [
+            19,
+            9,
+            5,
+            10,
+            4
+          ]
         },
         {
           "date": "2026-11-13",
           "title": "俄乌下一轮和平谈判拟纳入欧洲国家",
-          "url": "https://www.reuters.com/world/europe/kushner-says-us-working-toward-largest-prisoner-exchange-russias-war-ukraine-2026-11-13/?utm_source=chatgpt.com"
+          "url": "https://www.reuters.com/world/europe/kushner-says-us-working-toward-largest-prisoner-exchange-russias-war-ukraine-2026-11-13/?utm_source=chatgpt.com",
+          "rank": [
+            21,
+            10,
+            6,
+            11,
+            4
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "苏丹因边境冲突召回驻埃塞俄比亚大使",
-          "url": "https://www.reuters.com/world/africa/sudan-says-it-recalled-ambassador-ethiopias-addis-ababa-after-border-conflict-2026-12-27/"
+          "url": "https://www.reuters.com/world/africa/sudan-says-it-recalled-ambassador-ethiopias-addis-ababa-after-border-conflict-2026-12-27/",
+          "rank": [
+            19,
+            10,
+            5,
+            10,
+            5
+          ]
         }
       ]
     },
@@ -83,17 +176,38 @@
         {
           "date": "2026-12-27",
           "title": "私募信贷赎回缓和，但实物付息与违约压力上升",
-          "url": "https://www.reuters.com/legal/transactional/private-credit-roundup-2026-closes-redemptions-ease-loan-stress-rises-2026-12-24/"
+          "url": "https://www.reuters.com/legal/transactional/private-credit-roundup-2026-closes-redemptions-ease-loan-stress-rises-2026-12-24/",
+          "rank": [
+            22,
+            16,
+            10,
+            12,
+            7
+          ]
         },
         {
           "date": "2026-11-20",
           "title": "美国AI芯片限制冲击中国科技股，国产替代预期增强",
-          "url": "https://www.reuters.com/business/retail-consumer/us-ai-chip-curbs-hit-china-tech-stocks-spur-self-sufficiency-push-2026-11-20/?utm_source=chatgpt.com"
+          "url": "https://www.reuters.com/business/retail-consumer/us-ai-chip-curbs-hit-china-tech-stocks-spur-self-sufficiency-push-2026-11-20/?utm_source=chatgpt.com",
+          "rank": [
+            16,
+            9,
+            4,
+            10,
+            5
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "欧元录得2015年以来最差年度表现",
-          "url": "https://www.reuters.com/markets/currencies/euro-set-worst-year-since-2015-yen-intervention-watch-2026-12-28/"
+          "url": "https://www.reuters.com/markets/currencies/euro-set-worst-year-since-2015-yen-intervention-watch-2026-12-28/",
+          "rank": [
+            14,
+            7,
+            3,
+            11,
+            4
+          ]
         }
       ]
     }
