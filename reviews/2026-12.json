@@ -7,16 +7,42 @@
         {
           "date": "2026-12-27",
           "title": "亚马逊把配送智能眼镜扩大到5,000副",
-          "url": "https://www.aboutamazon.com/news/transportation/smart-glasses-amazon-delivery-drivers"
+          "url": "https://www.aboutamazon.com/news/transportation/smart-glasses-amazon-delivery-drivers",
+          "rank": [
+            18,
+            15,
+            10,
+            10,
+            7
+          ]
         },
         {
           "date": "2026-12-19",
-          "title": "OpenAI量化AI代理参与科研决策后的监督缺口"
+          "title": "OpenAI量化AI代理参与科研决策后的监督缺口",
+          "rank": [
+            27,
+            23,
+            16,
+            13,
+            8
+          ],
+          "angle": [
+            "研究者还能说清哪些决定交给了 AI 吗？",
+            "一项机构内部研究让研究人员回看关键决定，答对率为 51%。下一步要看完整记录决策过程能否改善复核结果。"
+          ],
+          "url": "https://openai.com/index/human-oversight-of-ai-research/"
         },
         {
           "date": "2026-12-28",
           "title": "新加坡起诉Megaspeed涉非法转移英伟达服务器",
-          "url": "https://www.police.gov.sg/media-hub/news/2026/12/28"
+          "url": "https://www.police.gov.sg/media-hub/news/2026/12/28",
+          "rank": [
+            17,
+            13,
+            7,
+            12,
+            5
+          ]
         }
       ]
     },
@@ -26,17 +52,42 @@
         {
           "date": "2026-12-27",
           "title": "辐照度约束的多模态模型改善超短期光伏功率预测",
-          "url": "https://doi.org/10.1016/j.renene.2026.126660"
+          "url": "https://doi.org/10.1016/j.renene.2026.126660",
+          "rank": [
+            19,
+            17,
+            13,
+            13,
+            7
+          ]
         },
         {
           "date": "2026-12-19",
           "title": "山西复杂地形输送会系统偏置卫星甲烷排放估算",
-          "url": "https://doi.org/10.1038/s41612-026-01603-5"
+          "url": "https://doi.org/10.1038/s41612-026-01603-5",
+          "rank": [
+            25,
+            22,
+            16,
+            14,
+            8
+          ],
+          "angle": [
+            "卫星看见甲烷，排放源却未必在脚下",
+            "山西矿区研究发现，忽略跨区输送会系统性扭曲排放估算。换到另一座盆地，能否用地面观测验证这笔偏差？"
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "光谱间歇性正则化提高光伏爬坡事件召回率",
-          "url": "https://doi.org/10.1016/j.apenergy.2026.128626"
+          "url": "https://doi.org/10.1016/j.apenergy.2026.128626",
+          "rank": [
+            18,
+            16,
+            13,
+            13,
+            7
+          ]
         }
       ]
     },
@@ -46,16 +97,37 @@
         {
           "date": "2026-12-27",
           "title": "Paddington工程使西部干线长途列车改到Euston",
-          "url": "https://www.nationalrail.co.uk/engineering-works/major-engineering-work-london-paddington-20261226/"
+          "url": "https://www.nationalrail.co.uk/engineering-works/major-engineering-work-london-paddington-20261226/",
+          "rank": [
+            10,
+            4,
+            2,
+            13,
+            5
+          ]
         },
         {
           "date": "2026-12-18",
-          "title": "地方政府明年可获逾800亿英镑，百镑能源补助1月启动"
+          "title": "地方政府明年可获逾800亿英镑，百镑能源补助1月启动",
+          "rank": [
+            20,
+            14,
+            9,
+            13,
+            6
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "今日为Boxing Day补休银行假日",
-          "url": "https://www.gov.uk/bank-holidays"
+          "url": "https://www.gov.uk/bank-holidays",
+          "rank": [
+            7,
+            2,
+            1,
+            13,
+            3
+          ]
         }
       ]
     },
@@ -65,17 +137,38 @@
         {
           "date": "2026-12-27",
           "title": "南苏丹医疗撤离直升机坠毁致15人死亡",
-          "url": "https://apnews.com/article/8d81d097a5812f5a2069399f34bc0d43"
+          "url": "https://apnews.com/article/8d81d097a5812f5a2069399f34bc0d43",
+          "rank": [
+            15,
+            6,
+            3,
+            10,
+            5
+          ]
         },
         {
           "date": "2026-12-19",
           "title": "八国外长在柏林共同要求停止袭击商船",
-          "url": "https://www.reuters.com/world/asia-pacific/britains-miliband-visit-berlin-friday-iran-talks-2026-12-18/"
+          "url": "https://www.reuters.com/world/asia-pacific/britains-miliband-visit-berlin-friday-iran-talks-2026-12-18/",
+          "rank": [
+            22,
+            11,
+            6,
+            12,
+            5
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "沙特确认吉达输电站变压器遇袭，并指向胡塞武装",
-          "url": "https://english.aawsat.com/gulf/5357415-coalition-houthi-militia-attacks-power-transformer-electricity-transmission-station"
+          "url": "https://english.aawsat.com/gulf/5357415-coalition-houthi-militia-attacks-power-transformer-electricity-transmission-station",
+          "rank": [
+            18,
+            8,
+            4,
+            9,
+            4
+          ]
         }
       ]
     },
@@ -85,16 +178,37 @@
         {
           "date": "2026-12-27",
           "title": "中国前11个月工业企业利润增长14.8%",
-          "url": "https://www.reuters.com/markets/asia/chinas-industrial-profits-rise-148-january-november-2026-12-27/"
+          "url": "https://www.reuters.com/markets/asia/chinas-industrial-profits-rise-148-january-november-2026-12-27/",
+          "rank": [
+            23,
+            13,
+            6,
+            12,
+            6
+          ]
         },
         {
           "date": "2026-12-19",
-          "title": "澳洲商品价格本币与SDR计价方向相反"
+          "title": "澳洲商品价格本币与SDR计价方向相反",
+          "rank": [
+            14,
+            8,
+            4,
+            14,
+            6
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "亚洲股市因美国芯片出口限制前景走弱",
-          "url": "https://www.wsj.com/finance/stocks/asian-equities-slip-amid-renewed-concerns-over-u-s-chip-export-curbs-97fa03a0"
+          "url": "https://www.wsj.com/finance/stocks/asian-equities-slip-amid-renewed-concerns-over-u-s-chip-export-curbs-97fa03a0",
+          "rank": [
+            13,
+            4,
+            3,
+            10,
+            4
+          ]
         }
       ]
     }

@@ -7,12 +7,30 @@
         {
           "date": "2026-12-28",
           "title": "中国人工智能法草案提交全国人大常委会初审",
-          "url": "https://www.reuters.com/technology/china-submits-draft-ai-bill-top-legislature-first-review-xinhua-reports-2026-12-28/"
+          "url": "https://www.reuters.com/technology/china-submits-draft-ai-bill-top-legislature-first-review-xinhua-reports-2026-12-28/",
+          "rank": [
+            27,
+            23,
+            15,
+            13,
+            7
+          ],
+          "angle": [
+            "同一套模型，换个用途谁来担责？",
+            "中国人工智能法草案进入初审。下一轮要看高风险用途如何划分，开发者和使用方各自承担哪些义务。"
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "Google DeepMind为Gemini增加密码分析专门防护",
-          "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/"
+          "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
+          "rank": [
+            19,
+            15,
+            12,
+            12,
+            6
+          ]
         }
       ]
     },
@@ -22,12 +40,30 @@
         {
           "date": "2026-12-28",
           "title": "成像光谱解混同时反演绿植被、枯落物与土壤比例",
-          "url": "https://doi.org/10.1016/j.rse.2026.115681"
+          "url": "https://doi.org/10.1016/j.rse.2026.115681",
+          "rank": [
+            17,
+            17,
+            17,
+            13,
+            7
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "AlphaEarth作物制图在本地精度与跨区迁移之间存在权衡",
-          "url": "https://doi.org/10.1016/j.rse.2026.115694"
+          "url": "https://doi.org/10.1016/j.rse.2026.115694",
+          "rank": [
+            24,
+            21,
+            18,
+            14,
+            9
+          ],
+          "angle": [
+            "农田地图换个气候区，赢家就变了",
+            "本地测试领先的方法，遇到更大的积温差反而掉分更快。对缺少地面样本的地区，选模型前得先选对考场。"
+          ]
         }
       ]
     },
@@ -37,12 +73,26 @@
         {
           "date": "2026-12-28",
           "title": "Birmingham New Street银行假日周一仍无列车",
-          "url": "https://www.networkrail.co.uk/our-work/our-routes/central/birmingham-new-street-christmas-engineering-work"
+          "url": "https://www.networkrail.co.uk/our-work/our-routes/central/birmingham-new-street-christmas-engineering-work",
+          "rank": [
+            12,
+            4,
+            4,
+            14,
+            7
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "英国北部沿岸大风，苏格兰高地阵雪",
-          "url": "https://weather.metoffice.gov.uk/forecast/uk"
+          "url": "https://weather.metoffice.gov.uk/forecast/uk",
+          "rank": [
+            8,
+            2,
+            2,
+            12,
+            3
+          ]
         }
       ]
     },
@@ -52,12 +102,26 @@
         {
           "date": "2026-12-28",
           "title": "马来西亚国王确认现政府继续履职",
-          "url": "https://www.reuters.com/world/asia-pacific/malaysias-anwar-meet-king-amid-political-crisis-2026-12-28/"
+          "url": "https://www.reuters.com/world/asia-pacific/malaysias-anwar-meet-king-amid-political-crisis-2026-12-28/",
+          "rank": [
+            17,
+            10,
+            5,
+            12,
+            6
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "塔伊兹市场袭击至少18死，交战双方互相归责",
-          "url": "https://www.reuters.com/world/middle-east/eleven-killed-saudi-strike-yemen-houthi-run-tv-reports-2026-12-27/"
+          "url": "https://www.reuters.com/world/middle-east/eleven-killed-saudi-strike-yemen-houthi-run-tv-reports-2026-12-27/",
+          "rank": [
+            20,
+            9,
+            5,
+            7,
+            5
+          ]
         }
       ]
     },
@@ -67,12 +131,26 @@
         {
           "date": "2026-12-28",
           "title": "美伊直接谈判希望令布伦特油价回落",
-          "url": "https://www.reuters.com/business/energy/oil-falls-us-push-direct-talks-with-iran-reduces-middle-east-tensions-2026-12-28/"
+          "url": "https://www.reuters.com/business/energy/oil-falls-us-push-direct-talks-with-iran-reduces-middle-east-tensions-2026-12-28/",
+          "rank": [
+            23,
+            10,
+            6,
+            11,
+            5
+          ]
         },
         {
           "date": "2026-12-28",
           "title": "日本央行讨论弱日元向通胀传导",
-          "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/index.htm"
+          "url": "https://www.boj.or.jp/en/mopo/mpmsche_minu/opinion_2026/index.htm",
+          "rank": [
+            24,
+            16,
+            8,
+            14,
+            6
+          ]
         }
       ]
     }
