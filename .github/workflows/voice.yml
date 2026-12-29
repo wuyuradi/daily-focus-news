@@ -1,4 +1,3 @@
-# Regeneration trigger: verified 2026-12-27 brief
 name: British English radio edition
 on:
   schedule:
@@ -17,18 +16,21 @@ permissions:
   contents: read
 jobs:
   plan:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == github.event.repository.default_branch)
+    if: github.ref_name == github.event.repository.default_branch && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == github.event.repository.default_branch))
     runs-on: ubuntu-latest
     outputs:
+      revision: ${{ steps.script.outputs.revision }}
       fresh: ${{ steps.script.outputs.fresh }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - id: script
         run: |
           export TZ=Europe/London
           if [ "$(date +%H)" -lt 9 ]; then exit 0; fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           node listen/schedule.cjs
           python - <<'PY'
           from pathlib import Path
@@ -55,6 +57,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.plan.outputs.revision }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -78,13 +81,14 @@ jobs:
           path: rendered/
           retention-days: 1
   publish:
-    needs: record
+    needs: [plan, record]
     permissions:
       contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ needs.plan.outputs.revision }}
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
@@ -98,6 +102,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gitsha=$(gh api "repos/$GITHUB_REPOSITORY/contents/listen/voices.json" --jq .sha)
+          if [ "$(git rev-parse HEAD:listen/voices.json)" != "$gitsha" ]; then
+            echo "Recording index changed after planning. Preserve the newer edition."
+            exit 0
+          fi
           cp script.json current.json
           node listen/schedule.cjs
           cmp current.json script.json || { echo 'Editorial revision in progress'; exit 1; }
