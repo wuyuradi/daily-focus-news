@@ -34,9 +34,11 @@ def retry(u):
  from urllib.parse import quote
  fixed=quote(u,safe=":/?&=%!+;@,-_")
  return scan(fixed) or scan(fixed.split('?')[0])
-with f.ThreadPoolExecutor(10) as ex:old.update(zip(missing,ex.map(retry,missing)))
-from collections import Counter
-print('CHECK missed hosts',Counter(u.split('/')[2] for u,v in old.items() if not v))
+with f.ThreadPoolExecutor(8) as ex:old.update(zip(missing,ex.map(retry,missing)))
+for u,v in old.items():
+ if not v:print('MISS',u)
+for k,v in current.items():
+ if v:print('FP',k,v[0].hex(),','.join(hex(n) for n in v[1]))
 print('CHECK decoded',sum(bool(v) for v in old.values()))
 for k,v in current.items():
  if not v: print('CHECK FAILED',k);continue
