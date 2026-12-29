@@ -1,0 +1,64 @@
+name: Anonymous radio verification 29 December
+on:
+  push:
+    branches: ['codex/press-check-1229']
+    paths: ['.github/workflows/qa-1229.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - run: |
+          set -e
+          python -m pip install -q imageio-ffmpeg requests
+          node listen/schedule.cjs
+          sed '/^const fs=require/,$d' listen/schedule.cjs > qa.cjs
+          cat >> qa.cjs <<'JS'
+          const fs=require('node:fs'),d=require('./script.json'),issue=require('./briefs.json').records[0];
+          const {shows,daily}=makeDay(base,require('./listen/library.json'),d.date,issue);
+          if(d.date!=='2026-12-29'||issue.date!==d.date||daily.length!==new Set(daily).size||daily.length!==d.clips.length+10)throw Error('bad day');
+          for(let c of d.clips)if(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(JSON.stringify(c.lines)))throw Error(c.id);
+          fs.writeFileSync('static.json',JSON.stringify(daily.filter(n=>n<32).map(n=>'audio/'+(n<16?'v':'')+shows[n][0]+'.txt')));
+          JS
+          node qa.cjs
+          python - <<'PY'
+          import base64,requests,json,subprocess,hashlib,time,concurrent.futures,imageio_ffmpeg
+          root='https://wuyuradi.github.io/daily-focus-news/listen/'
+          d=json.load(open('script.json'))
+          def read(url):
+              for i in range(3):
+                  r=requests.get(url,timeout=40)
+                  if r.ok:return r.content
+                  time.sleep(2)
+              raise ValueError(r.status_code)
+          def check(item):
+              url,expected=item
+              data=read(url)
+              if url.endswith('.txt'):data=base64.b64decode(data)
+              raw=subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(),'-v','error','-xerror','-i','pipe:0','-ar','8000','-ac','1','-f','s16le','pipe:1'],input=data,capture_output=True,check=True).stdout
+              sec=len(raw)/16000
+              assert sec>1 and any(raw) and (not expected or abs(sec-expected)<1)
+              return sec
+          pool=concurrent.futures.ThreadPoolExecutor(4)
+          secs=sum(pool.map(check,[(root+p,None) for p in json.load(open('static.json'))]))
+          print('Static dialogues',secs,flush=True)
+          for i in range(65):
+              v=json.loads(read(root+'voices.json?t='+str(time.time_ns())))
+              if v['date']==d['date']:break
+              time.sleep(20)
+          assert v['date']==d['date']
+          files=[]
+          for c in d['clips']:
+              name,marks,dur,summ=v['episodes'][c['id']]
+              assert hashlib.sha256(json.dumps(c['lines'],ensure_ascii=False,separators=(',',':')).encode()).hexdigest()==summ
+              assert len(marks)==len(c['lines']) and marks==sorted(marks) and marks[-1]<dur
+              files.append(('https://github.com/wuyuradi/daily-focus-news/releases/download/'+v['tag']+'/'+name,dur))
+          secs+=sum(pool.map(check,files))
+          print('Decoded clips',len(files)+10,'total seconds with gaps',secs+4*(10+len(files)))
+          PY
