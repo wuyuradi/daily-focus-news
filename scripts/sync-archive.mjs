@@ -1,6 +1,17 @@
 import {readFile,writeFile} from 'node:fs/promises';
 const origin='https://daily-focus-news.newswift4096.chatgpt.site';
-const get=async path=>{const r=await fetch(origin+path,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error(`Source returned HTTP ${r.status} for ${path}`);return r.json();};
+async function get(path) {
+  for (let attempt=0; ; attempt++) {
+    try {
+      const r=await fetch(origin+path+'?sync='+Date.now(),{signal:AbortSignal.timeout(45000)});
+      if (!r.ok) throw Error('Source HTTP '+r.status+' for '+path);
+      return await r.json();
+    } catch(error) {
+      if (attempt>=2) throw error;
+      await new Promise(resolve=>setTimeout(resolve,3000*(attempt+1)));
+    }
+  }
+}
 const previous=JSON.parse(await readFile('briefs.json','utf8'));
 const list=await get('/api/briefs');
 if(!Array.isArray(list.briefs)||list.briefs.length<previous.records.length)throw Error('Incomplete source list; keeping published archive');
@@ -18,6 +29,9 @@ for(let i=0;i<list.briefs.length;i+=8){
     if(cached&&cached.updatedAt===row.updatedAt&&cached.summary===row.summary&&cached.quality===row.quality)return cached;
     const record=await get('/api/brief/'+row.date);
     if(record.date!==row.date||typeof record.body!=='string'||!record.body.trim())throw Error('Incomplete source record: '+row.date);
+    if (row.date >= '2026-12-29' && (record.quality!=='verified'||record.partial||!record.body.split('<!-- EN-GB -->')[1]?.trim())) {
+      throw Error('Incomplete bilingual release '+row.date);
+    }
     // Never let a regenerated card overwrite a verified photograph.
     if (/^!\[.*\]\([^)\n]*\.svg\b|自绘|本站绘制|self[- ]drawn|in-house infographic/im.test(record.body)){
       if(cached && !/\.svg\b|自绘/i.test(cached.body)){
