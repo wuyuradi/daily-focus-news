@@ -102,9 +102,14 @@ async function run(){
  let issue=JSON.parse(fs.readFileSync('briefs.json')).records[0];
  try{const r=await fetch('https://daily-focus-news.newswift4096.chatgpt.site/api/brief/'+date,{signal:AbortSignal.timeout(15000)});if(r.ok){const item=await r.json();if(item.date===date&&item.quality==='verified'&&!item.partial)issue=item}}catch{}
  if(issue.date!==date)throw Error('Awaiting the new edition');
+ const english=issue.body.split('<!-- EN-GB -->')[1]||'';
+ const groups=storyGroups(english);
+ if(groups.length!==5||groups.some(group=>group.length<3||group.some(([title,body])=>!title||!body)))
+   throw Error('Missing English stories in the approved edition');
  const {shows}=makeDay(base,JSON.parse(fs.readFileSync('listen/library.json')),date,issue);
  const clips=shows.slice(32).map(e=>({id:e[0],lines:e[7].map(r=>[r[0],r[1]])}));
  if(clips.filter(e=>e.id.startsWith('N')).length!==6||clips.length<12)throw Error('Incomplete programme');
+ if(clips.some(c=>c.lines.some(([,line])=>/\p{Script=Han}/u.test(line))))throw Error('Unexpected Chinese in radio script');
  fs.writeFileSync('script.json',JSON.stringify({date,clips}))
 }
 run();
