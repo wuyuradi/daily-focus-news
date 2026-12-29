@@ -1,0 +1,15 @@
+name: Public photo review
+on:
+  push:
+    branches: [codex/press-check-1229]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install pillow requests
+      - run: python -u testpress.py
