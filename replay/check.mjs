@@ -41,10 +41,18 @@ function replay(input,feed,choices){
   const c=candidates[p.id],v=out[periods.indexOf(p.period)];
   if(!c||!v||!ok.has(c.date)||c.date>through||!approved.has(p.id))continue;
   const ref={date:c.date,title:c.title,url:c.url,event:p.id,stage:p.stage,rank:p.rank,basis:p.basis,check:p.check};
-  if(duplicate(ref,keys))continue;
+  const target=v.sections[c.section];
+  const present=target.refs.some(r=>r.event===p.id && r.url===c.url);
+  if(duplicate(ref,keys)){
+   if(present && p.period===approved.get(p.id).period && p.text===approved.get(p.id).text && !target.text.includes(p.text))target.text=target.text.trimEnd()+'\n\n'+p.text;
+   continue
+  }
   assert.deepEqual(p,approved.get(p.id));
-  const s=v.sections[c.section];s.refs.push(ref);
-  s.text=s.text.trimEnd()+'\n\n'+p.text;
+  const s=v.sections[c.section];
+  const eligible=p.rank.reduce((x,y)=>x+y,0)>=80&&p.rank.every((val,i)=>val>=[20,16,10,12,6][i]);
+  if(eligible)ref.angle=[c.title,p.basis+'。'+p.check+'。'];
+  s.refs.push(ref);
+  if(!s.text.includes(p.text))s.text=s.text.trimEnd()+'\n\n'+p.text;
  }
  for(const v of out)if(v.through<through)v.through=through;
  return out
@@ -82,3 +90,16 @@ assert.deepEqual(replay(miss,[a,b],patch),valid);
 assert.deepEqual(base(),read('replay/base.json'));
 assert.deepEqual(stable,protectedKeys.map(k=>fs.readFileSync('reviews/'+k+'.json','utf8')));
 console.log('PASS four commentary changes, stale text despite current date repaired, verified content unchanged');
+
+for(const [i,p] of patch.entries()){
+ const j=candidates[p.id].section;
+ for(const drop of ['text','ref']){
+  const half=structuredClone(valid),item=half[i].sections[j];
+  if(drop==='text')item.text=initial[i].sections[j].text;
+  else item.refs.pop();
+  assert.deepEqual(replay(half,[a,b],patch),valid);
+ }
+ const ref=valid[i].sections[j].refs.at(-1);
+ assert.equal(!!ref.angle,p.rank.reduce((a,b)=>a+b,0)>=80&&p.rank.every((v,k)=>v>=[20,16,10,12,6][k]));
+}
+console.log('PASS eight partial write repairs and separate headline thresholds');
