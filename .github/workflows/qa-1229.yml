@@ -1,4 +1,4 @@
-name: Anonymous radio verification 30 December
+name: Anonymous radio verification 30 December isolated delivery checks
 on:
   push:
     branches: ['codex/press-check-1229']
@@ -17,6 +17,32 @@ jobs:
       - run: |
           set -e
           python -m pip install -q imageio-ffmpeg requests
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {pathToFileURL} from 'node:url';
+          const path=pathToFileURL(process.cwd()+'/scripts/sync-archive.mjs');
+          const date='2026-12-30';
+          const archive=JSON.parse(fs.readFileSync('briefs.json'));
+          const today=archive.records[0];
+          assert.equal(today.date,date);
+          const online=await (await fetch('https://daily-focus-news.newswift4096.chatgpt.site/api/brief/'+date+'?check='+Date.now())).json();
+          assert.equal(online.body,today.body);
+          const mirror=await (await fetch('https://wuyuradi.github.io/daily-focus-news/briefs.json?t='+Date.now())).json();
+          assert.equal(mirror.records[0].body,today.body);
+          process.chdir(fs.mkdtempSync(process.env.RUNNER_TEMP+'/qa-'));
+          const prior=archive.records.slice(1);
+          fs.writeFileSync('briefs.json',JSON.stringify({records:prior}));
+          let item=today, seq=0;
+          global.fetch=async url=>({ok:true,json:async()=>url.includes('/briefs?')?{briefs:[item,...prior]}:item});
+          const run=()=>import(path.href+'?run='+seq++);
+          for(const bad of [{quality:'draft'},{partial:true},{body:today.body.split('<!-- EN-GB -->')[0]},{body:today.body.replace(/^### .+$/m,'### 来源报道或机构资料照片')}]){
+           item={...today,...bad};await assert.rejects(run());assert.deepEqual(JSON.parse(fs.readFileSync('briefs.json')).records,prior);
+          }
+          item=today;await run();assert.deepEqual(JSON.parse(fs.readFileSync('briefs.json')).records,archive.records);
+          console.log('PASS live consistency, four rejected drafts, missing mirror repair, archive intact');
+          await run();
+          NODE
           node listen/schedule.cjs
           sed '/^const fs=require/,$d' listen/schedule.cjs > qa.cjs
           cat >> qa.cjs <<'JS'
@@ -48,7 +74,7 @@ jobs:
           pool=concurrent.futures.ThreadPoolExecutor(4)
           secs=sum(pool.map(check,[(root+p,None) for p in json.load(open('static.json'))]))
           print('Static dialogues',secs,flush=True)
-          for i in range(65):
+          for i in range(3):
               v=json.loads(read(root+'voices.json?t='+str(time.time_ns())))
               if v['date']==d['date']:break
               time.sleep(20)
