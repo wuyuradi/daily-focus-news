@@ -44,6 +44,7 @@ jobs:
                       assert a.locator('#roundup .column').all_text_contents()==[s['text'] for s in obj['sections']]
                       assert a.locator('#roundup select option:checked').text_content()==key
                       assert a.locator('#roundup .citation').count()==sum(len(s['refs']) for s in obj['sections'])
+                      if k=='week':assert '农田地图' in a.locator('.watchlist').inner_text()
                       print('PASS render',day,k,key)
               b.close()
           PY
