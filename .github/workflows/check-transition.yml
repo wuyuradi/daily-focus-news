@@ -1,0 +1,32 @@
+name: Playback transitions
+on:
+  push:
+    branches: ['codex/press-check-1229']
+    paths: ['.github/workflows/check-transition.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          pip install -q playwright
+          python -u - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch(channel='chrome',headless=True)
+              a=b.new_page()
+              a.goto('https://wuyuradi.github.io/daily-focus-news/listen/',wait_until='domcontentloaded')
+              a.wait_for_function("typeof boardDate!=='undefined' && boardDate==='2026-12-30'",timeout=60000)
+              a.click('#play')
+              for n in ['daily.find(n=>shows[n][0]==="N0")','daily.at(-1)']:
+                  a.evaluate('()=>{queue=daily;tune('+n+',true)}')
+                  a.wait_for_function("ready && !audio.paused && audio.currentTime>0.2")
+                  pair=a.evaluate("()=>[idx,neighbour(1)]")
+                  print('start',pair)
+                  if 'at(-1)' in n:a.evaluate("audio.currentTime=audio.duration-2")
+                  a.wait_for_function('idx==='+str(pair[1])+' && ready && !audio.paused && audio.currentTime>0.5',timeout=65000)
+                  print('PASS automatic handover',pair)
+              b.close()
+          PY
