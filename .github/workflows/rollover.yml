@@ -1,0 +1,49 @@
+name: December January boundary replay
+on:
+  push:
+    branches: ['codex/review-replay-20261230']
+    paths: ['replay/rollover-comments.json','replay/boundary.mjs','.github/workflows/rollover.yml']
+permissions:
+  contents: read
+jobs:
+  boundary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Replay UK delivery on disposable data
+        run: |
+          node --check replay/boundary.mjs
+          if test ! -f replay/rollover-comments.json; then exit 0; fi
+          node replay/boundary.mjs
+          git diff --exit-code -- reviews briefs.json index.html
+          pip install -q playwright
+          python -u - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          from urllib.parse import urlparse,unquote
+          import json,os
+          root=Path(os.environ['RUNNER_TEMP'])/'rollover'
+          def serve(route):
+              u=urlparse(route.request.url)
+              f=(root/unquote(u.path.lstrip('/') or 'index.html')).resolve()
+              if u.hostname!='replay.invalid' or root not in f.parents or not f.is_file():return route.abort()
+              route.fulfill(path=str(f),content_type='text/html; charset=utf-8' if f.suffix=='.html' else 'application/json')
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(channel='chrome',headless=True)
+              a=b.new_page(timezone_id='Europe/London')
+              a.route('**/*',serve)
+              a.on('pageerror',lambda err:print('error',str(err)[:120]))
+              for day,keys in [('2026-12-31',['2026-12-28','2026-12','2026 Q4','2026']),('2027-01-01',['2026-12-28','2027-01','2027 Q1','2027'])]:
+                  for k,key in zip(['week','month','quarter','year'],keys):
+                      a.goto('https://replay.invalid/?review='+k+'&date='+day)
+                      a.wait_for_selector('#roundup .column',timeout=8000)
+                      obj=json.loads((root/'reviews'/(key+'.json')).read_text())
+                      assert a.locator('#roundup .column').all_text_contents()==[s['text'] for s in obj['sections']]
+                      assert a.locator('#roundup select option:checked').text_content()==key
+                      assert a.locator('#roundup .citation').count()==sum(len(s['refs']) for s in obj['sections'])
+                      print('PASS render',day,k,key)
+              b.close()
+          PY
