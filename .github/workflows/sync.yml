@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 345
     steps:
@@ -30,12 +31,12 @@ jobs:
           if (( now < due )); then sleep "$((due-now))"; fi
           day=$(date +%F)
           while (( $(date +%s) < cutoff )); do
-            if curl -fsS --max-time 25 "https://daily-focus-news.newswift4096.chatgpt.site/api/brief/$day" |
-              jq -e --arg d "$day" '.date == $d and .quality == "verified" and (.body | length > 100)' >/dev/null; then
+            if curl -fsS --max-time 25 "https://daily-focus-news.newswift4096.chatgpt.site/api/brief/$day?check=$(date +%s)" |
+              jq -e --arg d "$day" '.date == $d and .quality == "verified" and (.partial != true) and (.body | contains("<!-- EN-GB -->")) and (.body | length > 100)' >/dev/null; then
               echo "Source ready: $day"
               break
             fi
-            sleep 60
+            sleep 20
           done
       - name: Read published repository
         run: git clone --depth 1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$RUNNER_TEMP/news"
@@ -89,19 +90,3 @@ jobs:
           done
           exit 1
 
-      - name: Independent 10am London delivery check
-        if: github.event_name == 'schedule' && success()
-        shell: bash
-        run: |
-          export TZ=Europe/London
-          current=$(date +%s)
-          deadline=$(date -d '10:00 today' +%s)
-          if (( current < deadline - 3600 || current >= deadline )); then exit 0; fi
-          sleep "$((deadline-current))"
-          node --input-type=module <<'NODE'
-          const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'});
-          const read=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
-          const [live,mirror]=await Promise.all([read('https://daily-focus-news.newswift4096.chatgpt.site/api/brief/'+day),read('https://wuyuradi.github.io/daily-focus-news/briefs.json?t='+Date.now())]);
-          if(live.date!==day||live.quality!=='verified'||live.partial||live.body!==mirror.records[0].body||mirror.records[0].date!==day)throw Error('Delivery mismatch '+day);
-          console.log('London release verified '+day);
-          NODE

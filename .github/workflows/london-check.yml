@@ -1,0 +1,34 @@
+name: London 10am independent delivery check
+on:
+  schedule:
+    - cron: '35 8 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/london-check.yml']
+permissions:
+  contents: read
+concurrency:
+  group: london-delivery-readback
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - name: Independent 10am London delivery check
+        shell: bash
+        run: |
+          export TZ=Europe/London
+          current=$(date +%s)
+          deadline=$(date -d '10:00 today' +%s)
+          if [[ "$GITHUB_EVENT_NAME" == schedule ]] && (( current < deadline )); then
+            sleep "$((deadline-current))"
+          fi
+          node --input-type=module <<'NODE'
+          const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'});
+          const read=async url=>{const r=await fetch(url,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+          const [live,mirror]=await Promise.all([read('https://daily-focus-news.newswift4096.chatgpt.site/api/brief/'+day+'?check='+Date.now()),read('https://wuyuradi.github.io/daily-focus-news/briefs.json?t='+Date.now())]);
+          if(live.date!==day||live.quality!=='verified'||live.partial||live.body!==mirror.records[0].body||mirror.records[0].date!==day)throw Error('Delivery mismatch '+day);
+          console.log('London release verified '+day);
+          NODE
