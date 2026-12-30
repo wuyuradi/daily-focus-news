@@ -51,6 +51,21 @@ jobs:
           if(d.date!=='2026-12-30'||issue.date!==d.date||daily.length!==new Set(daily).size||daily.length!==d.clips.length+10)throw Error('bad day');
           for(let c of d.clips)if(/[^\p{Script=Latin}\p{Script=Common}\p{Script=Inherited}]/u.test(JSON.stringify(c.lines)))throw Error(c.id);
           fs.writeFileSync('static.json',JSON.stringify(daily.filter(n=>n<32).map(n=>'audio/'+(n<16?'v':'')+shows[n][0]+'.txt')));
+          const assert=require('node:assert/strict'),crypto=require('node:crypto').webcrypto;
+          const book=require('./listen/library.json'), real=require('./listen/voices.json');
+          const html=fs.readFileSync('listen/index.html','utf8');
+          const src=html.slice(html.indexOf('if(!v?.episodes||v.date'),html.indexOf('const apply=()=>{const first=!boardDate'));
+          assert(src.startsWith('if(!v?.episodes')&&src.includes('verified.every'));
+          const date=d.date,recordingKey='',boardDate='',issueBody='',libraryReady=false;
+          const validate=eval('(async v=>{'+src+';return true})');
+          (async()=>{
+           assert(await validate(real));
+           for(const change of [v=>v.date='2026-12-29',v=>delete v.episodes.N1,v=>v.episodes.N3[3]='wrong',v=>v.episodes.N2[1].pop(),v=>v.episodes.N5[2]=0]){
+           const v=structuredClone(real);change(v);assert(!(await validate(v)));
+           assert(await validate(real));
+           }
+           console.log('PASS production player rejects stale date, missing segment, wrong hash, missing marker and zero duration; restored manifest accepted');
+          })().catch(e=>{console.error(e);process.exitCode=1});
           JS
           node qa.cjs
           python - <<'PY'
