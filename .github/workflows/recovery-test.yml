@@ -1,0 +1,49 @@
+name: Isolated unattended recovery
+on:
+  push:
+    branches: ['codex/press-check-1229']
+    paths: ['recovery-test/trigger.txt']
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Drop today's edition in a disposable directory and recover from the real approved feed
+        run: |
+          set -euo pipefail
+          test "$(date -u +%F)" = 2026-12-30
+          dir=$(mktemp -d)
+          cp -r scripts "$dir/"
+          jq '.records |= map(select(.date!="2026-12-30"))' briefs.json > "$dir/briefs.json"
+          cd "$dir"
+          test "$(jq -r '.records[0].date' briefs.json)" = 2026-12-29
+          node scripts/sync-archive.mjs
+          node <<'NODE'
+          const assert=require('node:assert/strict');
+          const actual=require('./briefs.json').records,expected=require(process.env.GITHUB_WORKSPACE+'/briefs.json').records;
+          assert.equal(actual[0].date,'2026-12-30');
+          assert.equal(actual[0].quality,'verified');
+          assert.equal(actual.filter(r=>r.date==='2026-12-30').length,1);
+          assert.deepEqual(actual,expected);
+          console.log('PASS recovered verified edition from network and compared all',actual.length,'issues');
+          NODE
+          sha256sum briefs.json > before
+          node scripts/sync-archive.mjs
+          sha256sum -c before
+          mkdir listen
+          cp "$GITHUB_WORKSPACE"/listen/{schedule.cjs,library.json} listen/
+          node listen/schedule.cjs
+          node <<'NODE'
+          const assert=require('node:assert/strict'), crypto=require('node:crypto');
+          const d=require('./script.json'),v=require(process.env.GITHUB_WORKSPACE+'/listen/voices.json');
+          assert.equal(d.date,v.date);assert.equal(d.date,'2026-12-30');
+          assert.equal(d.clips.filter(c=>c.id.startsWith('N')).length,6);
+          for (const c of d.clips) assert.equal(crypto.createHash('sha256').update(JSON.stringify(c.lines)).digest('hex'),v.episodes[c.id][3]);
+          console.log('PASS regenerated script matches published audio',d.clips.length);
+          NODE
