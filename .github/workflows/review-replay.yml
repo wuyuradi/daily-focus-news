@@ -1,0 +1,20 @@
+name: Review late-edition replay
+on:
+  push:
+    branches: ['codex/review-replay-20261230']
+    paths: ['replay/patch.json','replay/check.mjs']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify historical replay in disposable checkout
+        run: |
+          node --check replay/check.mjs
+          if test -f replay/patch.json; then node replay/check.mjs; fi
+          git diff --exit-code -- reviews briefs.json
