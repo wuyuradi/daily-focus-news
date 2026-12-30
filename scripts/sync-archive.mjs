@@ -32,6 +32,18 @@ for(let i=0;i<list.briefs.length;i+=8){
     if (row.date >= '2026-12-29' && (record.quality!=='verified'||record.partial||!record.body.split('<!-- EN-GB -->')[1]?.trim())) {
       throw Error('Incomplete bilingual release '+row.date);
     }
+    if (row.date >= '2026-12-30') {
+      const [zh,en] = record.body.split('<!-- EN-GB -->');
+      const titles = part => part.match(/^### .+$/gm) || [];
+      const photos = part => Array.from(part.matchAll(/^!\[.*?\]\((.+)\)\s*$/gm), m=>m[1].split('?')[0]);
+      for (const part of [zh,en]) {
+        const urls=photos(part);
+        if (urls.length!==new Set(urls).size || /来源报道或机构资料照片|报道显示，事件的直接事实/.test(part))
+          throw Error('Duplicate photo or placeholder in '+row.date);
+      }
+      if (titles(zh).length<15 || titles(zh).length!==titles(en).length)
+        throw Error('Check story count and English coverage for '+row.date);
+    }
     // Never let a regenerated card overwrite a verified photograph.
     if (/^!\[.*\]\([^)\n]*\.svg\b|自绘|本站绘制|self[- ]drawn|in-house infographic/im.test(record.body)){
       if(cached && !/\.svg\b|自绘/i.test(cached.body)){
