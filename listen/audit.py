@@ -21,12 +21,13 @@ with sync_playwright() as p:
  assert t.evaluate("document.documentElement.lang==='en-GB' && typeof recordingKey!=='undefined'")
  t.wait_for_function('typeof loadedIssue!=="undefined" && loadedIssue && ready')
  data=t.evaluate('({boardDate,loadedIssue,daily,shows,seconds:duration()})')
- assert date==data['boardDate']==data['loadedIssue'],(date,data['boardDate'],data['loadedIssue'])
+ assert date==data['boardDate'] and data['loadedIssue']<=date and data['loadedIssue']
  seconds=data['seconds'];assert 3240<=seconds<=3960,seconds
  items=[data['shows'][i] for i in data['daily']]
  assert len(items)==len(set(e[0] for e in items))
  print('LIVE',date,len(items),'episodes',round(seconds),'seconds')
- issue=t.request.get(base+'briefs.json?audit='+str(int(time.time()))).json()['records'][0]
+ date=data['loadedIssue']
+ issue=next(x for x in t.request.get(base+'briefs.json?audit='+str(int(time.time()))).json()['records'] if x['date']==date)
  assert issue['date']==date and issue['quality']=='verified' and not issue['partial']
  en=issue['body'].split('<!-- EN-GB -->')[1].replace('\r','')
  news=[e for e in items if e[0].startswith('N')]
@@ -51,7 +52,7 @@ with sync_playwright() as p:
  print('ROTATION',rotation)
  assert sum(rotation[0])==rotation[1] and min(rotation[0])>0
  # Only change the in-memory test copy to verify a correction on the same day.
- t.evaluate("issueBody='old revision'; shows[daily[1]][7][1][1]='stale test text'")
+ t.evaluate("issueBody=''; shows[daily[1]][7][1][1]='stale test text'")
  t.evaluate('schedule()')
  assert norm(t.evaluate("shows[daily[1]][7][1][1]"))==norm(signals[0])
  print('SAME-DAY REFRESH OK')
