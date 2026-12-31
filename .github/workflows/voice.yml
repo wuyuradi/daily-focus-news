@@ -1,14 +1,8 @@
 name: British English radio edition
 on:
   schedule:
-    - cron: '12,42 8-14 * * *'
-    - cron: '32 16,19,22 * * *'
+    - cron: '32 13 * * 3'
   workflow_dispatch:
-  workflow_run:
-    workflows: ['Refresh public news archive']
-    types: [completed]
-  push:
-    paths: ['.github/workflows/voice.yml','listen/narrate.py','listen/schedule.cjs']
 concurrency:
   group: daily-uk-narration
   cancel-in-progress: false
@@ -29,7 +23,10 @@ jobs:
       - id: script
         run: |
           export TZ=Europe/London
-          if [ "$(date +%H)" -lt 9 ]; then exit 0; fi
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            last=$(jq -r .date listen/voices.json)
+            if (( $(date +%s) < $(date -d "$last + 75 days" +%s) )); then exit 0; fi
+          fi
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           node listen/schedule.cjs
           python - <<'PY'
@@ -128,7 +125,7 @@ jobs:
           tag='uk-listening-audio-'+d['date'][:7]
           out['tag']=tag
           if subprocess.run(['gh','release','view',tag],stdout=subprocess.DEVNULL).returncode:
-              gh('release','create',tag,'--title','UK Listening Radio · daily recordings','--prerelease','--notes','Spoken English. Daily listening files for the radio player.')
+              gh('release','create',tag,'--title','UK Listening Radio · recordings','--prerelease','--notes','Spoken English. Daily listening files for the radio player.')
           gh('release','upload',tag,*map(str,P('rendered').glob('*.mp3')),'--clobber')
           body=json.dumps(out,separators=(',',':'))
           import base64
