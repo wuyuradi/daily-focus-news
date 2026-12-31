@@ -6,7 +6,7 @@ on:
       - '.github/workflows/radio-test.yml'
       - 'listen/audit.py'
       - 'listen/speech_check.py'
-      - 'briefs.json'
+      - 'listen/rotation.json'
       - 'listen/voices.json'
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/speech"
           source "$RUNNER_TEMP/speech/bin/activate"
           pip install -q praat-parselmouth lingua-language-detector numpy
-          node listen/schedule.cjs
+          RADIO_RECORDING_DATE=$(jq -r .date listen/voices.json) node listen/schedule.cjs
           python -u listen/speech_check.py
   browser:
     runs-on: ubuntu-latest
