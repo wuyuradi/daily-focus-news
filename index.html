@@ -479,6 +479,35 @@ async function reviewPage(records,k,d,en){
  }
  root.querySelector('select').onchange=e=>location.href=url(k,e.target.value);
 }
+let additions;
+async function attachPressPhotos(date,lang,issue){
+ if(date<'2026-12-31')return;
+ try{
+  additions??=fetch('press-supplements.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(9000)}).then(r=>{if(!r.ok)throw Error();return r.json()});
+  const items=(await additions)[date];
+  if(!Array.isArray(items)||edition!==issue||active!==date||issue.shown!==lang||new URLSearchParams(location.search).has('review'))return;
+  const article=$('article');
+  for(const item of items){
+   const entry=item[lang];
+   if(!entry?.title||!entry.caption||!item.credit||!item.source?.startsWith('https://')||!item.url?.startsWith('https://')||/\.svg(?:[?#]|$)/i.test(item.url))continue;
+   const headings=[...article.querySelectorAll(':scope > h3')].filter(h=>h.textContent.trim()===entry.title);
+   if(headings.length!==1)continue;
+   let last=headings[0],occupied=false;
+   while(last.nextElementSibling&&!last.nextElementSibling.matches('h2,h3,hr')){
+    last=last.nextElementSibling;
+    if(last.querySelector('img'))occupied=true;
+   }
+   if(occupied)continue;
+   const p=document.createElement('p'),c=document.createElement('p'),img=new Image(),a=document.createElement('a');
+   p.className='photo-line';c.className='photo-caption';
+   img.referrerPolicy='no-referrer';img.loading='lazy';img.alt=entry.caption;img.decoding='async';
+   a.href=safeUrl(item.source);a.textContent=item.credit;a.target='_blank';a.rel='noopener noreferrer';
+   c.append(entry.caption+' · ',a);p.append(img);
+   img.onerror=()=>{p.remove();c.remove()};img.src=safeUrl(item.url);
+   last.after(p,c);
+  }
+ }catch{additions=null}
+}
 let edition=null;
 function displayEdition(){
  if(!edition)return;
@@ -491,7 +520,7 @@ function displayEdition(){
  $('summary').hidden=useEnglish||!edition.summary;
  $('article').innerHTML=render(text||'This issue has no English edition yet.');
  if(research){const first=$('article').querySelector('#section-1');if(first)first.before(research);else $('article').prepend(research)}
- edition.shown=current;
+ edition.shown=current;attachPressPhotos(active,current,edition);
 }
 async function show(date){const seq=++requestSeq;active=date;$('status').textContent='正在读取 '+date+'…';$('results').hidden=true;$('article').hidden=true;try{const [r]=await Promise.all([api('/api/brief/'+date),date<='2026-12-10'?getArchiveImages():null]);if(seq!==requestSeq)return;const d=new Date(date+'T12:00:00Z');$('dateHeading').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',timeZone:'Europe/London'}).format(d);$('weekday').textContent=new Intl.DateTimeFormat('zh-CN',{weekday:'long',timeZone:'Europe/London'}).format(d)+' · 英国时间';$('summary').textContent=r.summary;$('summary').hidden=!r.summary;$('notice').hidden=!(r.partial||date==='2026-10-22');$('notice').textContent=date==='2026-12-08'?'本期按现存归档展示。':'本期含资料补编，原始记录不完整。';$('status').textContent=r.quality==='archive'?'历史简报':'';const [zh,en]=r.body.split(/^<!-- EN-GB -->\s*$/m);
  edition=en?.trim()||date>='2026-12-14'?{zh,en,summary:r.summary}:null;
