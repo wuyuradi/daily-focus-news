@@ -31,6 +31,9 @@ def main():
     briefs=json.loads(Path('briefs.json').read_text('utf8'))['records']
     urls={url for b in briefs for url in re.findall(r'^!\[[^]\n]*\]\((https://.*)\)\s*$',b['body'],re.M)}
     urls.update(r[0] for r in json.loads(Path('archive-photos.json').read_text('utf8')).values())
+    extra=Path('press-supplements.json')
+    if extra.exists():
+        urls.update(r['url'] for group in json.loads(extra.read_text('utf8')).values() for r in group)
     page=Path('index.html').read_text('utf8')
     alts=json.JSONDecoder().raw_decode(page.split('const pressAlternates=')[1].lstrip())[0]
     urls.update(url for r in alts.values() for url in r[::3])
