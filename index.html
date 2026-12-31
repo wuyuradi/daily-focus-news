@@ -266,6 +266,10 @@ function restoreIssue(md){
 }
 
 
+function isEditionLog(line){
+ const value=line.replace(/^[>*\s]+|[*\s]+$/g,'');
+ return /^(?:本期(?:共|精选)?\s*\d+\s*条(?:新闻)?[，。·｜|\s]*(?:(?:原定|计划|实际|补编|增补|补发|发布|英国时间|\d{1,2}[:：]\d{2}).*)?|\d+\s+(?:stories|items)(?:\s*[·|,–-]\s*(?:scheduled|updated|expanded|published|prepared).*)?)$/i.test(value);
+}
 function signalsFirst(md){
  if(active<"2026-12-11")return {body:md,lead:""};
  const en=document.documentElement.lang==='en-GB'&&active>='2026-12-14';
@@ -282,7 +286,7 @@ function signalsFirst(md){
  const start=body.search(/^## (?:一、|1\. )/m);
  let intro='';
  if(start>=0){
- intro=body.slice(0,start).split('\n').map(l=>l.trim()).filter(l=>l&&!l.startsWith('#')&&!l.startsWith('---')).map(l=>'<p>'+inline(l.replace(/^>\s*/,''))+'</p>').join('');
+ intro=body.slice(0,start).split('\n').map(l=>l.trim()).filter(l=>l&&!isEditionLog(l)&&!l.startsWith('#')&&!l.startsWith('---')).map(l=>'<p>'+inline(l.replace(/^>\s*/,''))+'</p>').join('');
  body=body.slice(start);
  }
  return {body,lead:'<section class="signals">'+intro+'<h3>'+(en?'Five signals to watch today':'今日最重要的五个信号')+'</h3><ol>'+signals.map(s=>'<li>'+inline(s)+'</li>').join('')+'</ol></section>'};
