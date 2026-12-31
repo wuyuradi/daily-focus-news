@@ -1,4 +1,29 @@
 import {readFile,writeFile} from 'node:fs/promises';
+function editionGate(input){
+ if(input.date<'2027-01-01')return;
+ const halves=input.body.split('<!-- EN-GB -->');
+ if(halves.length!==2 || !Number.isInteger(input.newsCount))return 'Require bilingual text and story count';
+ let expected;
+ for(const half of halves){
+  const groups=half.split(/^##[ \t]+/m).map(s=>s.split(/^###[ \t]+/m).slice(1)).filter(g=>g.length);
+  const stories=groups.flat();
+  if(groups.length!==5 || groups.some(g=>g.length<5) || stories.length!==input.newsCount)return 'Require five sections of at least five stories each';
+  const seen=new Set();
+  const keys=stories.map(story=>{
+   const urls=Array.from(story.matchAll(/^!\[[^\]\n]+\]\((https:\/\/[^\s]+)\)[ \t]*\r?$/gm),m=>m[1].split(/[?#]/)[0]);
+   for(const url of urls){
+    if(seen.has(url)||/\.svg$|\/placeholder\b/i.test(url))return 'invalid';
+    seen.add(url);
+   }
+   return urls.join('|');
+  });
+  if(keys.includes('invalid')||seen.size!==(half.match(/!\[/g)||[]).length)return 'Invalid or repeated photo';
+  if(keys.filter(k=>!k).length*5>stories.length)return 'Missing photos exceed 20% of stories';
+  const layout=JSON.stringify([groups.map(g=>g.length),keys]);
+  if(expected&&expected!==layout)return 'Bilingual story or image mismatch';
+  expected=layout;
+ }
+}
 const origin='https://daily-focus-news.newswift4096.chatgpt.site';
 async function get(path) {
   for (let attempt=0; ; attempt++) {
@@ -29,6 +54,8 @@ for(let i=0;i<list.briefs.length;i+=8){
     if(cached&&cached.updatedAt===row.updatedAt&&cached.summary===row.summary&&cached.quality===row.quality)return cached;
     const record=await get('/api/brief/'+row.date);
     if(record.date!==row.date||typeof record.body!=='string'||!record.body.trim())throw Error('Incomplete source record: '+row.date);
+    const failure=editionGate(record);
+    if(failure)throw Error(row.date+" "+failure);
     if (row.date >= '2026-12-29' && (record.quality!=='verified'||record.partial||!record.body.split('<!-- EN-GB -->')[1]?.trim())) {
       throw Error('Incomplete bilingual release '+row.date);
     }
