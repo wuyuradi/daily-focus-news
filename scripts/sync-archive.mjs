@@ -38,7 +38,10 @@ for(let i=0;i<list.briefs.length;i+=8){
       const photos = part => Array.from(part.matchAll(/^!\[.*?\]\((.+)\)\s*$/gm), m=>m[1].split('?')[0]);
       for (const part of [zh,en]) {
         const urls=photos(part);
-        if (urls.length!==new Set(urls).size || /来源报道或机构资料照片|报道显示，事件的直接事实/.test(part))
+        // Photos are optional. Validate only those supplied, never block a text-only issue.
+        if (urls.length!==(part.match(/!\[/g)||[]).length || urls.length!==new Set(urls).size ||
+            (row.date>='2026-12-31' && urls.some(u=>!u.startsWith('https://')||/\/placeholder\b/i.test(u))) ||
+            /来源报道或机构资料照片|报道显示，事件的直接事实|图片待补|photo pending/i.test(part))
           throw Error('Duplicate photo or placeholder in '+row.date);
       }
       if (titles(zh).length<15 || titles(zh).length!==titles(en).length)
