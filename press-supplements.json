@@ -1,1 +1,17 @@
-{}
+{
+  "2026-12-31": [
+    {
+      "url": "https://www.metoffice.gov.uk/api/images/file/frozen-rain---ice-on-a-branch-1024x512.jpg?prefix=images&prefix=images",
+      "source": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/further-warnings-issued-as-cold-weather-brings-in-the-new-year",
+      "credit": "© Crown Copyright",
+      "zh": {
+        "title": "跨年寒冷天气带来结冰风险",
+        "caption": "英国气象局发布跨年寒冷天气预警；图为结冰树枝。"
+      },
+      "en": {
+        "title": "Cold weather brings an ice risk over New Year",
+        "caption": "The Met Office issued cold-weather warnings for the New Year period; icy branches pictured."
+      }
+    }
+  ]
+}
