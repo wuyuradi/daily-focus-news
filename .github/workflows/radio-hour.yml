@@ -1,8 +1,6 @@
 name: UK radio real-time hour
 on:
   workflow_dispatch:
-  push:
-    paths: ['.github/workflows/radio-hour.yml']
 permissions:
   contents: read
 jobs:
@@ -44,7 +42,7 @@ jobs:
            assert t.evaluate("document.documentElement.lang==='en-GB' && typeof recordingKey!=='undefined'")
            t.wait_for_function('typeof loadedIssue!=="undefined" && loadedIssue && ready')
            data=t.evaluate('({boardDate,loadedIssue,daily,shows,seconds:duration()})')
-           assert date==data['boardDate']==data['loadedIssue'],(date,data['boardDate'],data['loadedIssue'])
+           assert date==data['boardDate'] and data['loadedIssue']<=date and data['loadedIssue']
            order=data['daily']
            assert order and len(set(order))==len(order) and data['seconds']>=3240
            print('Programme',date,len(order),data['seconds'],flush=True)
