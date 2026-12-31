@@ -1,6 +1,6 @@
 import {readFile,writeFile} from 'node:fs/promises';
 function editionGate(input){
- if(input.date<'2027-01-01')return;
+ if(input.date<'2026-12-31')return;
  const halves=input.body.split('<!-- EN-GB -->');
  if(halves.length!==2 || !Number.isInteger(input.newsCount))return 'Require bilingual text and story count';
  let expected;
