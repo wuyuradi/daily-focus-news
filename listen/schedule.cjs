@@ -98,10 +98,11 @@ function makeDay(base,library,date,issue){
 
 const fs=require('node:fs');
 async function run(){
- const date=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/London'});
- let issue=JSON.parse(fs.readFileSync('briefs.json')).records[0];
- try{const r=await fetch('https://daily-focus-news.newswift4096.chatgpt.site/api/brief/'+date,{signal:AbortSignal.timeout(15000)});if(r.ok){const item=await r.json();if(item.date===date&&item.quality==='verified'&&!item.partial)issue=item}}catch{}
- if(issue.date!==date)throw Error('Awaiting the new edition');
+ const records=JSON.parse(fs.readFileSync('briefs.json')).records;
+ const requested=process.env.RADIO_RECORDING_DATE;
+ const issue=requested?records.find(x=>x.date===requested):records[0];
+ if(!issue||issue.quality!=='verified'||issue.partial)throw Error('No approved recording source');
+ const date=issue.date;
  const english=issue.body.split('<!-- EN-GB -->')[1]||'';
  const groups=storyGroups(english);
  if(groups.length!==5||groups.some(group=>group.length<3||group.some(([title,body])=>!title||!body)))
